@@ -12,6 +12,7 @@ import { advisorInvoke, biRpc } from './mockBi.js'
 import { createSupportFixtures, supportRpc } from './mockPlatformSupport.js'
 import { billingInvoke, billingRpc, createBillingFixtures } from './mockPlatformBilling.js'
 import { scaleRpc } from './mockPlatformScale.js'
+import { attendanceRpc, mockSelfieDataUrl, seedAttendance } from './mockAttendance.js'
 
 function seeded(seed) {
   let value = seed
@@ -322,6 +323,8 @@ export function createMockSupabase(fixtures, { userId = 'owner-1' } = {}) {
   const store = fixtures.tables
   store.cafes = [fixtures.cafe]
   store.profiles = [fixtures.profile]
+  store.staff_attendance ||= seedAttendance(store.staff_shifts || [], fixtures.cafe.id)
+  if (store.cafe_settings[0] && store.cafe_settings[0].attendance_grace_minutes === undefined) store.cafe_settings[0].attendance_grace_minutes = 5
   for (const [index, banner] of (store.promotional_banners || []).entries()) {
     uploads.set(`cafe-banners/${banner.image_path}`, swatch(index ? '#B96843' : '#75543D', index ? 'Sore' : 'Pagi'))
   }
@@ -429,6 +432,11 @@ export function createMockSupabase(fixtures, { userId = 'owner-1' } = {}) {
         await new Promise((resolve) => window.setTimeout(resolve, 150))
         return billingResult
       }
+      const attendanceResult = attendanceRpc(store, fixtures.team, name, args, userId)
+      if (attendanceResult) {
+        await new Promise((resolve) => window.setTimeout(resolve, 200))
+        return attendanceResult
+      }
       const scaleResult = scaleRpc(fixtures, name, args)
       if (scaleResult) return scaleResult
       return { data: null, error: { message: `RPC ${name} tidak ada di mock` } }
@@ -438,7 +446,7 @@ export function createMockSupabase(fixtures, { userId = 'owner-1' } = {}) {
       from: (bucket) => ({
         upload: async (path, file) => { uploads.set(`${bucket}/${path}`, URL.createObjectURL(file)); return { error: null } },
         remove: async (paths = []) => { paths.forEach((path) => uploads.delete(`${bucket}/${path}`)); return { error: null } },
-        createSignedUrl: async (path) => ({ data: { signedUrl: uploads.get(`${bucket}/${path}`) || `data:text/plain;charset=utf-8,${encodeURIComponent(`Nota tiruan: ${path}`)}` }, error: null }),
+        createSignedUrl: async (path) => ({ data: { signedUrl: uploads.get(`${bucket}/${path}`) || (bucket === 'attendance-selfies' ? mockSelfieDataUrl(path) : null) || `data:text/plain;charset=utf-8,${encodeURIComponent(`Nota tiruan: ${path}`)}` }, error: null }),
         getPublicUrl: (path) => ({ data: { publicUrl: uploads.get(`${bucket}/${path}`) || `https://example.invalid/storage/v1/object/public/${bucket}/${path}` } }),
       }),
     },

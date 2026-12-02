@@ -15,6 +15,7 @@ import './styles/customers.css'
 import './styles/analytics.css'
 import './styles/help.css'
 import './styles/platform.css'
+import './styles/attendance.css'
 import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(

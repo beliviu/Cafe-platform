@@ -125,6 +125,32 @@ function OrderTypesSection({ settings, onSaved }) {
   )
 }
 
+function AttendanceGraceSection({ settings, onSaved }) {
+  const { form, setForm, dirty, saving, save, reset } = useSettingsForm(settings, ['attendance_grace_minutes'], onSaved)
+  const [error, setError] = useState('')
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    const value = Number(form.attendance_grace_minutes)
+    if (form.attendance_grace_minutes === '' || !Number.isInteger(value) || value < 0 || value > 60) {
+      setError('Isi 0–60 menit.')
+      return
+    }
+    save({ attendance_grace_minutes: value }, 'Toleransi telat disimpan')
+  }
+
+  return (
+    <Card as="form" onSubmit={handleSubmit} noValidate className="settings-card">
+      <CardHeader title="Absensi staff" description="Staff dianggap tepat waktu bila absen masuk paling lambat sekian menit setelah shift mulai." />
+      <TextField label="Toleransi telat" type="number" inputMode="numeric" min={0} max={60} suffix="menit" error={error}
+        value={form.attendance_grace_minutes} onChange={(event) => { setForm({ attendance_grace_minutes: event.target.value }); setError('') }} />
+      <SectionFooter dirty={dirty} saving={saving} onReset={reset}>
+        <Button type="submit" loading={saving} disabled={!dirty}>Simpan</Button>
+      </SectionFooter>
+    </Card>
+  )
+}
+
 export function OperationsSettings() {
   const { cafe, features, updateCafe } = useOutletContext()
   return (
@@ -135,6 +161,11 @@ export function OperationsSettings() {
         <SettingsGate title="Jenis pesanan">
           {(settings, replace) => <OrderTypesSection key={settings.updated_at} settings={settings} onSaved={replace} />}
         </SettingsGate>
+        {features?.attendance && (
+          <SettingsGate title="Absensi staff">
+            {(settings, replace) => <AttendanceGraceSection key={settings.updated_at} settings={settings} onSaved={replace} />}
+          </SettingsGate>
+        )}
       </div>
     </div>
   )

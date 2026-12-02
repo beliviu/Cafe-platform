@@ -34,7 +34,30 @@
 | 19. **Owner bisa mereset semua transaksi kafenya (mulai operasi dari nol)** — [`supabase/usulan/19-reset-transaksi-owner.sql`](supabase/usulan/19-reset-transaksi-owner.sql) · tombol di web owner: Pengaturan → Umum → Zona berbahaya | 🟢 **siap dijalankan** (setelah 04–08 & 14) · diuji 21 pemeriksaan (kafe lain tidak tersentuh; staff/owner lain/admin lihat-sebagai ditolak) |
 | 20. **Voucher bisa dipakai tamu QR meja tanpa login (owner memilih per voucher: semua pelanggan / hanya yang login)** — [`supabase/usulan/20-voucher-tamu.sql`](supabase/usulan/20-voucher-tamu.sql) · pilihan di web owner: Pelanggan → Voucher → "Siapa yang bisa memakai" | 🟢 **siap dijalankan** (setelah 08 & 13) · voucher lama tetap khusus member · tukar poin tetap khusus member · diuji 18 pemeriksaan |
 | 21. **Rincian harga di checkout sama persis dengan setelah pesan (harga terbaru, varian, voucher, poin, service, pajak, pembulatan)** — [`supabase/usulan/21-rincian-harga-checkout.sql`](supabase/usulan/21-rincian-harga-checkout.sql) | 🟢 **siap dijalankan** (setelah 06 & 08; idealnya setelah 20) · hanya fungsi baru, tidak mengubah data · diuji 16 pemeriksaan (rincian = pesanan sungguhan) |
+| 22. **Absensi staff: scan QR berputar di kafe + selfie, status tepat waktu / telat / tidak hadir per shift, rekap bulanan, toleransi telat** — [`supabase/usulan/22-absensi.sql`](supabase/usulan/22-absensi.sql) · web owner: Tim → Kehadiran; staff: menu Absen & Layar absen | 🟢 **siap dijalankan** (setelah 04 & 18) · diuji 77 pemeriksaan · tanpa jadwal baru · owner memasangkan tablet kasir sekali |
 | 2. Migrasi checkout v2 (dine-in/meja, catatan per item, metode bayar) | 📝 draf — dibutuhkan di fase 5 |
+
+### File 22 — Absensi staff (QR berputar + selfie)
+
+| Bagian | Yang berubah | Dampak ke data lama |
+|---|---|---|
+| `cafe_settings` | Kolom `attendance_grace_minutes` (toleransi telat, bawaan 5 menit, 0–60) | Nilai bawaan saja. |
+| `staff_attendance` (baru) | Catatan absen masuk/pulang + path selfie, terhubung ke `staff_shifts` | Kosong. Hanya bisa diisi lewat fungsi absen. |
+| `attendance_secrets` (baru) | Rahasia QR per kafe; tidak bisa dibaca lewat API | Terisi otomatis saat layar absen pertama dibuka. |
+| `attendance_devices` (baru) | Perangkat yang dipasangkan owner sebagai layar absen (hanya hash kuncinya yang disimpan) | Kosong. |
+| Fungsi | `owner_attendance_pair_device`, `owner_attendance_revoke_device`, `attendance_qr_token`, `attendance_my_open`, `attendance_clock_in`, `attendance_clock_out`, `owner_attendance_report`, `owner_attendance_expired_selfies`, `owner_attendance_forget_selfies` | Baru. |
+| Storage | Bucket privat `attendance-selfies` (JPEG, maks 2 MB); staff unggah ke foldernya sendiri, owner kafe bisa lihat & hapus | Baru. |
+
+**Keamanan:** QR hanya muncul di perangkat yang dipasangkan owner (staff tidak bisa membuat kode dari HP sendiri di rumah); kode 8 karakter berganti tiap 30 detik dan hanya berlaku ±60–90 detik; selfie harus baru diunggah (≤ 10 menit) dan tidak bisa dipakai ulang; hanya staff aktif yang bisa absen, dan hanya dengan selfie di folder miliknya; staff hanya melihat absennya sendiri; laporan hanya untuk owner kafe itu.
+
+**Cara menjalankan:**
+1. SQL Editor → tempel **seluruh isi** `supabase/usulan/22-absensi.sql` → **Run**.
+2. Verifikasi harus menampilkan 3 baris `table` (`attendance_devices`, `attendance_secrets`, `staff_attendance`) dan **tidak ada** baris `tanpa_rls`.
+3. Error merah = tidak ada yang berubah. Aman dijalankan ulang.
+
+**Setelah dijalankan:** owner login sekali di tablet/HP kasir → **Layar absen** → **Jadikan layar absen**. Setelah itu perangkat itu boleh dipakai dengan akun staff. Staff scan QR pakai kamera HP → selfie → absen masuk/pulang. Owner melihat hasilnya di **Tim → Kehadiran**; toleransi telat di **Pengaturan → Operasional**. Tidak perlu pg_cron: foto lebih dari 60 hari dihapus saat owner membuka halaman Kehadiran.
+
+**Uji ulang lokal:** `cd supabase/tests && node test-22-absensi.mjs`.
 
 ### File 15 — Notifikasi platform, WhatsApp manual, pengaturan & tema
 

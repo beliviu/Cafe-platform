@@ -65,6 +65,7 @@ const TablesSettings = lazy(() => import('./pages/settings/TablesSettings.jsx').
 const TeamLayout = lazy(() => import('./pages/team/TeamPages.jsx').then((module) => ({ default: module.TeamLayout })))
 const MembersPage = lazy(() => import('./pages/team/TeamPages.jsx').then((module) => ({ default: module.MembersPage })))
 const ShiftsPage = lazy(() => import('./pages/team/TeamPages.jsx').then((module) => ({ default: module.ShiftsPage })))
+const AttendancePage = lazy(() => import('./pages/team/AttendancePage.jsx').then((module) => ({ default: module.AttendancePage })))
 const ActivityPage = lazy(() => import('./pages/team/TeamPages.jsx').then((module) => ({ default: module.ActivityPage })))
 const InventoryLayout = lazy(() => import('./pages/inventory/InventoryLayout.jsx').then((module) => ({ default: module.InventoryLayout })))
 const IngredientsPage = lazy(() => import('./pages/inventory/IngredientsPage.jsx').then((module) => ({ default: module.IngredientsPage })))
@@ -129,9 +130,11 @@ function ownerRoutes() {
       <Route path="advisor" element={<AdvisorPage />} />
       <Route path="sales-forecast" element={<SalesForecastPage />} />
       <Route path="customer-analytics" element={<CustomerAnalyticsPage />} />
+      <Route path="attendance-screen" element={<AttendanceScreenPage />} />
       <Route path="team" element={<TeamLayout />}>
         <Route index element={<MembersPage />} />
         <Route path="shifts" element={<ShiftsPage />} />
+        <Route path="attendance" element={<AttendancePage />} />
         <Route path="activity" element={<ActivityPage />} />
       </Route>
       <Route path="settings" element={<SettingsLayout />}>
@@ -160,6 +163,8 @@ const StaffHistoryPage = lazy(() =>
 const PosPage = lazy(() => import('./pages/staff/PosPage.jsx').then((module) => ({ default: module.PosPage })))
 const CashierPage = lazy(() => import('./pages/staff/CashierPage.jsx').then((module) => ({ default: module.CashierPage })))
 const CashierReportPage = lazy(() => import('./pages/CashierReportPage.jsx').then((module) => ({ default: module.CashierReportPage })))
+const StaffAttendancePage = lazy(() => import('./pages/attendance/StaffAttendancePage.jsx').then((module) => ({ default: module.StaffAttendancePage })))
+const AttendanceScreenPage = lazy(() => import('./pages/attendance/AttendanceScreenPage.jsx').then((module) => ({ default: module.AttendanceScreenPage })))
 const StaffMenuPage = lazy(() =>
   import('./pages/StaffMenuPage.jsx').then((module) => ({ default: module.StaffMenuPage })),
 )
@@ -169,7 +174,7 @@ function RequireAuth() {
   const location = useLocation()
 
   if (loading) return <LoadingScreen label="Memeriksa sesi..." />
-  if (!session) return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  if (!session) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
 
   return <Outlet />
 }
@@ -196,6 +201,8 @@ function AppRoutes() {
             <Route index element={<StaffBoardPage />} />
             <Route path="pos" element={<PosPage />} />
             <Route path="cashier" element={<CashierPage />} />
+            <Route path="attendance" element={<StaffAttendancePage />} />
+            <Route path="attendance-screen" element={<AttendanceScreenPage />} />
             <Route path="history" element={<StaffHistoryPage />} />
             <Route path="menu" element={<StaffMenuPage />} />
             <Route path="support" element={<StaffSupportPage />} />
@@ -211,6 +218,8 @@ function AppRoutes() {
             <Route index element={<StaffBoardPage />} />
             <Route path="pos" element={<PosPage />} />
             <Route path="cashier" element={<CashierPage />} />
+            <Route path="attendance" element={<StaffAttendancePage />} />
+            <Route path="attendance-screen" element={<AttendanceScreenPage />} />
             <Route path="history" element={<StaffHistoryPage />} />
             <Route path="menu" element={<StaffMenuPage />} />
             <Route path="support" element={<StaffSupportPage />} />

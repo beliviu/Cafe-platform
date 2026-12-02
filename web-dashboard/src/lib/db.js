@@ -45,7 +45,8 @@ export function detectDbFeatures(supabase) {
       probeColumns(supabase, 'payment_intents', 'id'),
       probeColumns(supabase, 'plans', 'code'),
       probeColumns(supabase, 'ai_advisor_logs', 'id'),
-    ]).then(([operations, branding, phase3, inventory, pos, finance, customer, payments, security, bi]) => ({ operations, branding, phase3, inventory, pos, finance, customer, payments, security, bi }))
+      probeColumns(supabase, 'staff_attendance', 'id'),
+    ]).then(([operations, branding, phase3, inventory, pos, finance, customer, payments, security, bi, attendance]) => ({ operations, branding, phase3, inventory, pos, finance, customer, payments, security, bi, attendance }))
     featureCache.set(supabase, probe)
   }
   return featureCache.get(supabase)

@@ -23,6 +23,7 @@ import { PERMISSIONS } from '../../lib/permissions.js'
 const TABS = [
   { to: '.', label: 'Anggota', end: true },
   { to: 'shifts', label: 'Jadwal shift' },
+  { to: 'attendance', label: 'Kehadiran' },
   { to: 'activity', label: 'Log aktivitas' },
 ]
 

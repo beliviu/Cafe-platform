@@ -1,0 +1,51 @@
+/* Absensi staff: layar QR, halaman absen staff, kehadiran owner */
+
+/* Layar absen */
+.att-screen { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-6) var(--space-4); text-align: center; background: var(--surface-card); }
+.att-screen:fullscreen { align-content: center; min-height: 100vh; }
+.att-screen-cafe { margin: 0; font-family: var(--font-serif); font-size: var(--text-xl); color: var(--text-primary); }
+.att-screen-clock { margin: 0; font-variant-numeric: tabular-nums; font-size: var(--text-lg); color: var(--text-secondary); }
+.att-screen-qr { width: min(340px, 80vw); aspect-ratio: 1; height: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); transition: opacity var(--dur-2) var(--ease-out); }
+.att-screen-qr.is-stale { opacity: .35; }
+.att-screen-qr.is-loading { background: var(--surface-sunken); }
+.att-screen:fullscreen .att-screen-qr { width: min(60vh, 80vw); }
+.att-screen-progress { width: min(340px, 80vw); height: 6px; overflow: hidden; border-radius: var(--radius-full); background: var(--surface-sunken); }
+.att-screen-progress span { display: block; height: 100%; background: var(--accent); transition: width 250ms linear; }
+.att-screen-hint { margin: 0; font-size: var(--text-xs); color: var(--text-muted); }
+.att-screen-code { margin: 0; font-family: ui-monospace, "Cascadia Mono", monospace; font-size: var(--text-2xl); letter-spacing: .18em; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+
+/* Absen staff */
+.att-staff { display: grid; gap: var(--space-4); max-width: 520px; }
+.att-staff-status { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.att-staff-status strong { font-size: var(--text-md); color: var(--text-primary); }
+.att-staff-status p { margin: 2px 0 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.att-code-row { display: flex; gap: var(--space-2); align-items: flex-end; }
+.att-code-row > :first-child { flex: 1; }
+.att-code-input input { font-family: ui-monospace, "Cascadia Mono", monospace; letter-spacing: .14em; text-transform: uppercase; }
+.att-camera { position: relative; overflow: hidden; border-radius: var(--radius-md); background: var(--surface-sunken); aspect-ratio: 3 / 4; width: 100%; max-height: 60vh; }
+.att-camera video, .att-camera img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.att-camera video { transform: scaleX(-1); }
+.att-camera-msg { display: grid; place-items: center; height: 100%; padding: var(--space-6); text-align: center; color: var(--text-secondary); font-size: var(--text-sm); }
+
+/* Kehadiran owner */
+.att-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-3); }
+.att-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); justify-content: space-between; }
+.att-toolbar-fields { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; }
+.att-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.att-thumbs { display: flex; gap: 6px; }
+.att-thumb { width: 36px; height: 48px; padding: 0; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--surface-sunken); cursor: pointer; }
+.att-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.att-thumb:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.att-photo { display: grid; justify-items: center; gap: var(--space-2); }
+.att-photo img { max-width: 100%; max-height: 70vh; border-radius: var(--radius-md); }
+.att-photo p { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.att-muted { color: var(--text-muted); }
+.att-stack { display: grid; gap: var(--space-4); }
+.att-pair { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; }
+.att-pair > :first-child { flex: 1 1 220px; }
+.att-devices { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.att-devices li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--border-subtle); }
+.att-devices li:first-child { border-top: 0; }
+.att-devices li div { display: grid; gap: 2px; }
+.att-devices strong { color: var(--text-primary); font-size: var(--text-sm); }
+.att-devices .att-muted { font-size: var(--text-xs); }

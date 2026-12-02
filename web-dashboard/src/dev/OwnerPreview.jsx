@@ -35,7 +35,7 @@ export function OwnerPreview() {
           context={{
             cafe,
             profile,
-            features: { operations: true, branding: true, phase3: true, inventory: true, pos: true, finance: true, customer: true, payments: true, security: true, bi: true },
+            features: { operations: true, branding: true, phase3: true, inventory: true, pos: true, finance: true, customer: true, payments: true, security: true, bi: true, attendance: true },
             updateCafe: (patch) => setCafe((current) => ({ ...current, ...patch })),
             updateProfile: (patch) => setProfile((current) => ({ ...current, ...patch })),
           }}
