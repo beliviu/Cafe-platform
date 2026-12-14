@@ -16,6 +16,11 @@ create function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $$;
 grant execute on function auth.uid() to anon, authenticated;
+-- auth.jwt() seperti di Supabase (dipakai file 08, 13, 14, dst.)
+create function auth.jwt() returns jsonb language sql stable as $$
+  select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb
+$$;
+grant execute on function auth.jwt() to anon, authenticated;
 
 create table public.cafes (
   id uuid primary key default gen_random_uuid(),

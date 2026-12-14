@@ -1,7 +1,7 @@
 # Usulan perubahan database — dailybrew
 
-> Dokumen ini **hanya usulan**. Tidak ada SQL yang dijalankan oleh Claude.
-> Semua perubahan dijalankan manual oleh owner di Supabase SQL Editor.
+> Catatan semua perubahan database. Sejak 14 Des 2026 Claude boleh menjalankan migrasi **yang hanya menambah** (kolom/tabel/fungsi baru) langsung lewat Supabase CLI, setelah diuji di PGlite dan setelah backup.
+> Perubahan yang menghapus/mengubah data atau policy tetap menunggu persetujuan owner per item (lihat `docs/audit-database-2026-12-14.md`).
 > Setiap fitur UI yang bergantung pada usulan ini punya *fallback* aman: kalau perubahan belum diterapkan, bagian itu disembunyikan/nonaktif dengan keterangan.
 
 ## Status
@@ -16,26 +16,67 @@
 | 4b. Edge Function `staff-admin` (tambah/nonaktifkan staff, reset password) — [`supabase/functions/staff-admin/index.ts`](supabase/functions/staff-admin/index.ts) | ✅ terhubung (8 Nov) |
 | 5. Inventori, resep & supplier — [`supabase/usulan/05-inventori-supplier.sql`](supabase/usulan/05-inventori-supplier.sql) | ✅ sudah dijalankan (dari diagnostik 8 Nov) |
 | 6. Pesanan v2 & kasir (POS) (place_order, varian, diskon, pajak, cadangan stok, HABIS di app, sesi kasir, split payment, hold, refund) — [`supabase/usulan/06-pesanan-v2-pos.sql`](supabase/usulan/06-pesanan-v2-pos.sql) | ✅ sudah dijalankan (kasir dipakai) |
-| 7. **Akuntansi & keuangan** (bagan akun, jurnal otomatis, beban, laporan, saldo awal, tutup periode) — [`supabase/usulan/07-akuntansi.sql`](supabase/usulan/07-akuntansi.sql) | 🟢 **siap dijalankan** · diuji 83 skenario (+ 05 & 06 diuji ulang) |
-| 8. **Aplikasi customer & QR meja** (status buka/tutup, jeda, terjadwal, estimasi, QR meja, voucher, poin & member, pesan ulang, ulasan, wishlist, bantuan, notifikasi & push) — [`supabase/usulan/08-pelanggan-qr.sql`](supabase/usulan/08-pelanggan-qr.sql) | 🟢 **siap dijalankan** · diuji 93 skenario (dengan & tanpa 07) |
+| 7. **Akuntansi & keuangan** (bagan akun, jurnal otomatis, beban, laporan, saldo awal, tutup periode) — [`supabase/usulan/07-akuntansi.sql`](supabase/usulan/07-akuntansi.sql) | ✅ sudah dijalankan (dicek audit 14 Des) · diuji 83 skenario (+ 05 & 06 diuji ulang) |
+| 8. **Aplikasi customer & QR meja** (status buka/tutup, jeda, terjadwal, estimasi, QR meja, voucher, poin & member, pesan ulang, ulasan, wishlist, bantuan, notifikasi & push) — [`supabase/usulan/08-pelanggan-qr.sql`](supabase/usulan/08-pelanggan-qr.sql) | ✅ sudah dijalankan (dicek audit 14 Des) · diuji 93 skenario (dengan & tanpa 07) |
 | 8b. Edge Function `push-send` (kirim notifikasi push) — [`supabase/functions/push-send/index.ts`](supabase/functions/push-send/index.ts) | 📝 opsional — kotak masuk notifikasi di app tetap jalan tanpa ini |
-| 9. **Payment gateway — QRIS dinamis Midtrans** (tagihan QRIS, webhook terverifikasi, rekonsiliasi, refund lewat gateway) — [`supabase/usulan/09-payment-gateway.sql`](supabase/usulan/09-payment-gateway.sql) | 🟢 **siap dijalankan** · diuji 51 skenario end-to-end |
+| 9. **Payment gateway — QRIS dinamis Midtrans** (tagihan QRIS, webhook terverifikasi, rekonsiliasi, refund lewat gateway) — [`supabase/usulan/09-payment-gateway.sql`](supabase/usulan/09-payment-gateway.sql) | ✅ sudah dijalankan (dicek audit 14 Des) · diuji 51 skenario end-to-end |
 | 9b. Edge Function `payments` — [`supabase/functions/payments/index.ts`](supabase/functions/payments/index.ts) | 📝 wajib untuk QRIS online (butuh akun Midtrans) |
-| 10. **Izin staff, langganan & pengetatan keamanan** — [`supabase/usulan/10-izin-langganan-keamanan.sql`](supabase/usulan/10-izin-langganan-keamanan.sql) | 🟢 **siap dijalankan** · diuji 60 skenario termasuk penyisiran isolasi lintas kafe |
-| 11. **BI: prediksi penjualan, analitik pelanggan & advisor bisnis** — [`supabase/usulan/11-bi-analitik.sql`](supabase/usulan/11-bi-analitik.sql) | 🟢 **siap dijalankan** · diuji 110 skenario (dengan & tanpa 07/08/10) |
+| 10. **Izin staff, langganan & pengetatan keamanan** — [`supabase/usulan/10-izin-langganan-keamanan.sql`](supabase/usulan/10-izin-langganan-keamanan.sql) | ✅ sudah dijalankan (dicek audit 14 Des) · diuji 60 skenario termasuk penyisiran isolasi lintas kafe |
+| 11. **BI: prediksi penjualan, analitik pelanggan & advisor bisnis** — [`supabase/usulan/11-bi-analitik.sql`](supabase/usulan/11-bi-analitik.sql) | ✅ sudah dijalankan (dicek audit 14 Des) · diuji 110 skenario (dengan & tanpa 07/08/10) |
 | 11b. Edge Function `advisor` (Tanya AI, Claude) — [`supabase/functions/advisor/index.ts`](supabase/functions/advisor/index.ts) | 📝 opsional — Jawaban cepat, prediksi & analitik jalan tanpa ini |
-| 12. **QRIS statis kafe** (owner unggah gambar QRIS, pelanggan scan & staff konfirmasi) — [`supabase/usulan/12-qris-statis.sql`](supabase/usulan/12-qris-statis.sql) | 🟢 **siap dijalankan** · diuji 11 skenario |
-| 13. **Pesan tanpa login lewat QR meja (tamu)** — [`supabase/usulan/13-tamu-qr-meja.sql`](supabase/usulan/13-tamu-qr-meja.sql) + nyalakan *Allow anonymous sign-ins* | 🟢 **siap dijalankan** · diuji 11 skenario |
-| 14. **Dashboard platform, suspend kafe, tagihan & langganan otomatis** — [`supabase/usulan/14-platform-admin.sql`](supabase/usulan/14-platform-admin.sql) + Edge Function `platform-admin` & `subscription-billing` | 🟢 **siap dijalankan** · diuji 256 pemeriksaan · panduan lengkap: [`platform-admin/README.md`](platform-admin/README.md) |
-| 15. **Notifikasi platform & owner, Perlu tindakan, WA manual, pengaturan & tema platform, pengecekan harian** — [`supabase/usulan/15-notifikasi-platform.sql`](supabase/usulan/15-notifikasi-platform.sql) + Edge Function `notify` | 🟢 **siap dijalankan** · diuji 169 pemeriksaan · panduan: [`platform-admin/README.md`](platform-admin/README.md) langkah 5–9 |
-| 16. **Skor kesehatan kafe, progres setup, sinyal upgrade, analitik MRR, linimasa & catatan, tiket bantuan owner → admin** — [`supabase/usulan/16-kesehatan-analitik-tiket.sql`](supabase/usulan/16-kesehatan-analitik-tiket.sql) | 🟢 **siap dijalankan** (setelah 14 & 15) · diuji 195 pemeriksaan · tanpa jadwal baru · panduan: [`platform-admin/README.md`](platform-admin/README.md) langkah 9 |
-| 17. **Penagihan otomatis: nomor tagihan tanpa loncat, pengingat bertahap, nonaktif & aktif otomatis, kuitansi PDF, kode promo, referral + kredit, harga multi-cabang, keuangan platform** — [`supabase/usulan/17-penagihan-otomatis.sql`](supabase/usulan/17-penagihan-otomatis.sql) + deploy ulang Edge Function `subscription-billing` | 🟢 **siap dijalankan** (setelah 14–16) · diuji 258 pemeriksaan · tanpa jadwal baru · panduan: [`platform-admin/README.md`](platform-admin/README.md) langkah 10 |
-| 18. **Platform siap banyak kafe: daftar sendiri (Turnstile, batas IP, mode persetujuan), peran tim admin Super/Finance/Support di database, feature flag per kafe, lihat-sebagai baca-saja 30 menit, halaman status & insiden, Tanya AI platform, pengaturan & template email, masa tenggang yang bisa diatur** — [`supabase/usulan/18-skala-platform.sql`](supabase/usulan/18-skala-platform.sql) + Edge Function baru `self-signup` & `platform-advisor`, deploy ulang `platform-admin` & `notify` | 🟢 **siap dijalankan** (setelah 14–17) · diuji 672 pemeriksaan (semua fungsi admin × setiap peran) · tanpa jadwal baru · panduan: [`platform-admin/README.md`](platform-admin/README.md) langkah 11 |
-| 19. **Owner bisa mereset semua transaksi kafenya (mulai operasi dari nol)** — [`supabase/usulan/19-reset-transaksi-owner.sql`](supabase/usulan/19-reset-transaksi-owner.sql) · tombol di web owner: Pengaturan → Umum → Zona berbahaya | 🟢 **siap dijalankan** (setelah 04–08 & 14) · diuji 21 pemeriksaan (kafe lain tidak tersentuh; staff/owner lain/admin lihat-sebagai ditolak) |
-| 20. **Voucher bisa dipakai tamu QR meja tanpa login (owner memilih per voucher: semua pelanggan / hanya yang login)** — [`supabase/usulan/20-voucher-tamu.sql`](supabase/usulan/20-voucher-tamu.sql) · pilihan di web owner: Pelanggan → Voucher → "Siapa yang bisa memakai" | 🟢 **siap dijalankan** (setelah 08 & 13) · voucher lama tetap khusus member · tukar poin tetap khusus member · diuji 18 pemeriksaan |
-| 21. **Rincian harga di checkout sama persis dengan setelah pesan (harga terbaru, varian, voucher, poin, service, pajak, pembulatan)** — [`supabase/usulan/21-rincian-harga-checkout.sql`](supabase/usulan/21-rincian-harga-checkout.sql) | 🟢 **siap dijalankan** (setelah 06 & 08; idealnya setelah 20) · hanya fungsi baru, tidak mengubah data · diuji 16 pemeriksaan (rincian = pesanan sungguhan) |
-| 22. **Absensi staff: scan QR berputar di kafe + selfie, status tepat waktu / telat / tidak hadir per shift, rekap bulanan, toleransi telat** — [`supabase/usulan/22-absensi.sql`](supabase/usulan/22-absensi.sql) · web owner: Tim → Kehadiran; staff: menu Absen & Layar absen | 🟢 **siap dijalankan** (setelah 04 & 18) · diuji 77 pemeriksaan · tanpa jadwal baru · owner memasangkan tablet kasir sekali |
+| 12. **QRIS statis kafe** (owner unggah gambar QRIS, pelanggan scan & staff konfirmasi) — [`supabase/usulan/12-qris-statis.sql`](supabase/usulan/12-qris-statis.sql) | ✅ sudah dijalankan (dicek audit 14 Des) · diuji 11 skenario |
+| 13. **Pesan tanpa login lewat QR meja (tamu)** — [`supabase/usulan/13-tamu-qr-meja.sql`](supabase/usulan/13-tamu-qr-meja.sql) + nyalakan *Allow anonymous sign-ins* | ✅ sudah dijalankan (dicek audit 14 Des) · diuji 11 skenario |
+| 14. **Dashboard platform, suspend kafe, tagihan & langganan otomatis** — [`supabase/usulan/14-platform-admin.sql`](supabase/usulan/14-platform-admin.sql) + Edge Function `platform-admin` & `subscription-billing` | ✅ sudah dijalankan (dicek audit 14 Des) · diuji 256 pemeriksaan · panduan lengkap: [`platform-admin/README.md`](platform-admin/README.md) |
+| 15. **Notifikasi platform & owner, Perlu tindakan, WA manual, pengaturan & tema platform, pengecekan harian** — [`supabase/usulan/15-notifikasi-platform.sql`](supabase/usulan/15-notifikasi-platform.sql) + Edge Function `notify` | ✅ sudah dijalankan (dicek audit 14 Des) · diuji 169 pemeriksaan · panduan: [`platform-admin/README.md`](platform-admin/README.md) langkah 5–9 |
+| 16. **Skor kesehatan kafe, progres setup, sinyal upgrade, analitik MRR, linimasa & catatan, tiket bantuan owner → admin** — [`supabase/usulan/16-kesehatan-analitik-tiket.sql`](supabase/usulan/16-kesehatan-analitik-tiket.sql) | ✅ sudah dijalankan (dicek audit 14 Des) (setelah 14 & 15) · diuji 195 pemeriksaan · tanpa jadwal baru · panduan: [`platform-admin/README.md`](platform-admin/README.md) langkah 9 |
+| 17. **Penagihan otomatis: nomor tagihan tanpa loncat, pengingat bertahap, nonaktif & aktif otomatis, kuitansi PDF, kode promo, referral + kredit, harga multi-cabang, keuangan platform** — [`supabase/usulan/17-penagihan-otomatis.sql`](supabase/usulan/17-penagihan-otomatis.sql) + deploy ulang Edge Function `subscription-billing` | ✅ sudah dijalankan (dicek audit 14 Des) (setelah 14–16) · diuji 258 pemeriksaan · tanpa jadwal baru · panduan: [`platform-admin/README.md`](platform-admin/README.md) langkah 10 |
+| 18. **Platform siap banyak kafe: daftar sendiri (Turnstile, batas IP, mode persetujuan), peran tim admin Super/Finance/Support di database, feature flag per kafe, lihat-sebagai baca-saja 30 menit, halaman status & insiden, Tanya AI platform, pengaturan & template email, masa tenggang yang bisa diatur** — [`supabase/usulan/18-skala-platform.sql`](supabase/usulan/18-skala-platform.sql) + Edge Function baru `self-signup` & `platform-advisor`, deploy ulang `platform-admin` & `notify` | ✅ sudah dijalankan (dicek audit 14 Des) (setelah 14–17) · diuji 672 pemeriksaan (semua fungsi admin × setiap peran) · tanpa jadwal baru · panduan: [`platform-admin/README.md`](platform-admin/README.md) langkah 11 |
+| 19. **Owner bisa mereset semua transaksi kafenya (mulai operasi dari nol)** — [`supabase/usulan/19-reset-transaksi-owner.sql`](supabase/usulan/19-reset-transaksi-owner.sql) · tombol di web owner: Pengaturan → Umum → Zona berbahaya | ✅ sudah dijalankan (dicek audit 14 Des) (setelah 04–08 & 14) · diuji 21 pemeriksaan (kafe lain tidak tersentuh; staff/owner lain/admin lihat-sebagai ditolak) |
+| 20. **Voucher bisa dipakai tamu QR meja tanpa login (owner memilih per voucher: semua pelanggan / hanya yang login)** — [`supabase/usulan/20-voucher-tamu.sql`](supabase/usulan/20-voucher-tamu.sql) · pilihan di web owner: Pelanggan → Voucher → "Siapa yang bisa memakai" | ✅ sudah dijalankan (dicek audit 14 Des) (setelah 08 & 13) · voucher lama tetap khusus member · tukar poin tetap khusus member · diuji 18 pemeriksaan |
+| 21. **Rincian harga di checkout sama persis dengan setelah pesan (harga terbaru, varian, voucher, poin, service, pajak, pembulatan)** — [`supabase/usulan/21-rincian-harga-checkout.sql`](supabase/usulan/21-rincian-harga-checkout.sql) | ✅ sudah dijalankan (dicek audit 14 Des) (setelah 06 & 08; idealnya setelah 20) · hanya fungsi baru, tidak mengubah data · diuji 16 pemeriksaan (rincian = pesanan sungguhan) |
+| 22. **Absensi staff: scan QR berputar di kafe + selfie, status tepat waktu / telat / tidak hadir per shift, rekap bulanan, toleransi telat** — [`supabase/usulan/22-absensi.sql`](supabase/usulan/22-absensi.sql) · web owner: Tim → Kehadiran; staff: menu Absen & Layar absen | ✅ sudah dijalankan (dicek audit 14 Des) (setelah 04 & 18) · diuji 77 pemeriksaan · tanpa jadwal baru · owner memasangkan tablet kasir sekali |
+| 23. **App pelanggan multi-kafe: kode kafe, link & QR, kafe aktif dipilih pelanggan, pesanan app ditolak untuk kafe tak berhak** — [`supabase/usulan/23-app-multi-kafe.sql`](supabase/usulan/23-app-multi-kafe.sql) · web owner: Pengaturan → App pelanggan | 🟢 **siap dijalankan** (setelah 10 & 14; flag per kafe dari 18 ikut dihormati bila ada) · diuji 49 pemeriksaan · app lama tetap jalan sebelum ini dijalankan · **setelah dijalankan, build ulang dashboard admin** (modul "App pelanggan" di editor paket) |
+| 24. **Latar & glass per kafe (otomatis / satu warna / gradasi / gambar, efek kaca)** — [`supabase/usulan/24-tampilan-latar.sql`](supabase/usulan/24-tampilan-latar.sql) · web owner: Pengaturan → Tampilan → Latar & glass | ✅ sudah dijalankan (14 Des, oleh Claude) · hanya menambah kolom `cafes.background` · diuji 30 pemeriksaan |
+| 25. **Bersih-bersih: indeks kembar + policy kategori dobel** (audit B3 + B4) — [`supabase/usulan/25-bersih-index-policy-dobel.sql`](supabase/usulan/25-bersih-index-policy-dobel.sql) | ✅ sudah dijalankan (14 Des, oleh Claude, disetujui owner) · akses tidak berubah: tamu tetap bisa baca kategori, owner tetap bisa kelola · rollback di kepala file |
 | 2. Migrasi checkout v2 (dine-in/meja, catatan per item, metode bayar) | 📝 draf — dibutuhkan di fase 5 |
+
+### File 24 — Latar & glass per kafe
+
+| Bagian | Yang berubah | Dampak ke data lama |
+|---|---|---|
+| `cafes.background` | Kolom jsonb baru, bawaan `{}` (= latar Otomatis). Isi: `type` (auto/solid/gradient/image), `color`, `color2`, `angle`, `image_path`, `overlay`, `blur`, `luma`, `glass` | Tidak ada. Semua kafe tetap memakai latar Otomatis seperti sekarang. |
+| Constraint `cafes_background_valid` | Harus objek JSON dan < 4 KB | — |
+| Grant | `update (background)` untuk authenticated (update `cafes` diatur per kolom sejak file 02–04); policy update `cafes` yang sudah ada tetap membatasi ke owner kafe itu | — |
+
+**Gambar latar** disimpan di bucket `cafe-assets` yang sudah ada (`<cafe_id>/background-<uuid>.jpg`); policy storage yang ada sudah membatasi unggah/hapus ke owner kafe itu, jadi tidak ada policy baru.
+
+**Sebelum file ini dijalankan:** pilihan latar disimpan di perangkat itu saja, dengan keterangan di layar.
+
+**Cara menjalankan:** tempel seluruh isi `supabase/usulan/24-tampilan-latar.sql` → Run. Verifikasi 2 baris. Aman dijalankan ulang. Rollback ada di komentar atas file.
+
+**Uji ulang lokal:** `cd supabase/tests && node test-24-tampilan-latar.mjs`.
+
+### File 23 — App pelanggan multi-kafe (kode kafe, link, QR)
+
+| Bagian | Yang berubah | Dampak ke data lama |
+|---|---|---|
+| `cafes.app_code` | Kode pendek unik per kafe (a–z, 0–9, minus; 3–30). Trigger mengisi kafe baru otomatis | **Satu pengisian:** kafe yang sudah ada diberi kode dari namanya (bentrok diberi akhiran -2, -3). Data lain tidak berubah. |
+| `plans.features` | Flag `customer_app` ditambahkan ke **semua paket** (basic, pro, enterprise) | Bisa dicabut per paket dari dashboard admin. |
+| Fungsi | `app_cafe_resolve` (publik, info nama/logo/warna saja), `owner_set_app_code`, `_cafe_app_available`, trigger `orders_block_no_app` | Baru. |
+| `pa_plan_upsert` (file 14) | Didefinisikan ulang hanya untuk menambah modul `customer_app` ke daftar yang dikenal (isi lain sama) + `customer_app` didaftarkan di `platform_features` | Tanpa ini, menyimpan paket di dashboard admin gagal "Modul tidak dikenal". |
+
+**Keamanan:** `app_cafe_resolve` bisa dipanggil tanpa login tetapi hanya mengembalikan info publik (tanpa alamat, telepon, status langganan); pesanan dari app ditolak di database untuk kafe yang langganannya tidak aktif atau paketnya tanpa `customer_app` (kafe ditangguhkan tetap ditangani file 14); hanya owner kafe itu yang bisa mengganti kodenya.
+
+**Aturan ketersediaan app:** sama dengan paket efektif (file 14): kafe tidak ditangguhkan; langganan aktif/past_due sampai akhir periode + 7 hari, atau trial belum habis; paket punya `customer_app`; flag per kafe (file 18) menang atas paket. Kafe tanpa baris langganan tidak dibatasi.
+
+**Cara menjalankan:**
+1. SQL Editor → tempel **seluruh isi** `supabase/usulan/23-app-multi-kafe.sql` → **Run**.
+2. Verifikasi harus **3 baris** (`_cafe_app_available`, `app_cafe_resolve`, `owner_set_app_code`).
+3. Error merah = tidak ada yang berubah. Aman dijalankan ulang.
+
+**Sebelum file ini dijalankan:** app pelanggan versi baru tetap jalan seperti biasa (memakai kafe tunggal/pertama). Kode kafe, link, dan "Kafe saya" baru aktif setelah ini dijalankan.
+
+**Uji ulang lokal:** `cd supabase/tests && node test-23-app-multi-kafe.mjs`.
 
 ### File 22 — Absensi staff (QR berputar + selfie)
 
