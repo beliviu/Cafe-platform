@@ -12,7 +12,7 @@ export function CardHeader({ title, description, actions, as: Heading = 'h2' }) 
     <header className="ui-card-header">
       <div className="ui-card-header-text">
         <Heading className="ui-card-title">{title}</Heading>
-        {description && <p className="ui-card-description">{description}</p>}
+        {description && <p className="ui-card-description" title={typeof description === 'string' ? description : undefined}>{description}</p>}
       </div>
       {actions && <div className="ui-card-actions">{actions}</div>}
     </header>

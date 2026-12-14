@@ -45,7 +45,7 @@ function AccountBanner({ supabase, cafeId, cafeName, isOwner }) {
           <strong>Kafe dinonaktifkan sementara karena langganan belum dibayar.</strong> Pesanan baru belum bisa diterima; data tetap aman.
           {' '}{isOwner ? 'Kafe aktif lagi otomatis begitu pembayaran terkonfirmasi.' : 'Hubungi owner kafe.'}
         </span>
-        {isOwner && <span className="shell-banner-actions"><Link to="/settings/subscription">Bayar sekarang</Link></span>}
+        {isOwner && <span className="shell-banner-actions"><Link to="/settings/akun/langganan">Bayar sekarang</Link></span>}
       </div>
     )
   }
@@ -83,13 +83,13 @@ function AccountBanner({ supabase, cafeId, cafeName, isOwner }) {
       {status?.suspend_at && isOwner && !hasInvoiceNote && (
         <div className="shell-banner" role="alert">
           <span>Langganan belum dibayar. Kafe dinonaktifkan otomatis pada {formatDate(status.suspend_at)} bila tagihan belum lunas.</span>
-          <Link to="/settings/subscription">Bayar sekarang</Link>
+          <Link to="/settings/akun/langganan">Bayar sekarang</Link>
         </div>
       )}
       {!status?.suspend_at && status?.in_grace && isOwner && !hasInvoiceNote && (
         <div className="shell-banner is-warning" role="status">
           <span>Langganan sudah lewat jatuh tempo. Fitur paket tetap jalan sampai {formatDate(status.grace_until)}.</span>
-          <Link to="/settings/subscription">Bayar sekarang</Link>
+          <Link to="/settings/akun/langganan">Bayar sekarang</Link>
         </div>
       )}
       {(items || []).slice(0, 3).map((item) => (

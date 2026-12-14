@@ -27,7 +27,13 @@ function swatch(color, label) {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
 }
 
+/** Pratinjau: tambahkan ?latar=tanpa-kolom untuk meniru database tanpa SQL 24 (kolom cafes.background belum ada). */
+export function mockBackgroundColumnMissing() {
+  return typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('latar') === 'tanpa-kolom'
+}
+
 export function createFixtures(now = new Date()) {
+  const backgroundMissing = mockBackgroundColumnMissing()
   const random = seeded(42)
   const cafeId = 'cafe-1'
   const categories = [
@@ -150,8 +156,11 @@ export function createFixtures(now = new Date()) {
     cafe: {
       id: cafeId, name: 'Kopi Senja', address: 'Jl. Kaliurang Km 5, Yogyakarta', phone: '0812 3456 7890',
       description: 'Kopi susu gula aren & roti panggang sejak 2019.', opening_hours: null, accepted_payment_methods: ['cash', 'qris'],
-      app_name: null, logo_url: null, tagline: null, brand_color: null, brand_color_2: null,
+      app_name: null, logo_url: null, tagline: null, brand_color: null, brand_color_2: null, app_code: 'kopi-senja',
+      ...(backgroundMissing ? {} : { background: {} }),
     },
+    // Kolom yang "belum ada" di database tiruan: select/update yang menyebutnya mengembalikan error 42703 seperti Postgres.
+    missingColumns: backgroundMissing ? { cafes: ['background'] } : {},
     profile: { id: 'owner-1', full_name: 'Iqlal Iwan', phone: '081200000000', role: 'owner', cafe_id: cafeId },
     tables: {
       categories, products, orders, order_items: items, order_status_events: events,
@@ -263,7 +272,7 @@ class Query {
     this.payload = null
     this.single = false
   }
-  select() { return this }
+  select(columns) { this.columns = columns; return this }
   eq(column, value) { this.filters.push((row) => column.includes('.') || row[column] === value); return this }
   neq(column, value) { this.filters.push((row) => column.includes('.') || row[column] !== value); return this }
   gte(column, value) { this.filters.push((row) => row[column] >= value); return this }
@@ -285,6 +294,12 @@ class Query {
   delete() { this.mode = 'delete'; return this }
 
   run() {
+    const missing = this.store.__missingColumns?.[this.table]
+    if (missing?.length) {
+      const used = [...String(this.columns || '').split(',').map((name) => name.trim()), ...Object.keys(this.payload || {})]
+      const hit = missing.find((name) => used.includes(name))
+      if (hit) return { data: null, error: { code: '42703', message: `column ${this.table}.${hit} does not exist` } }
+    }
     const rows = this.store[this.table] || (this.store[this.table] = [])
     if (this.mode === 'insert' || this.mode === 'upsert') {
       const payload = Array.isArray(this.payload) ? this.payload : [this.payload]
@@ -321,6 +336,7 @@ class Query {
 export function createMockSupabase(fixtures, { userId = 'owner-1' } = {}) {
   const uploads = new Map()
   const store = fixtures.tables
+  Object.defineProperty(store, '__missingColumns', { value: fixtures.missingColumns || {}, enumerable: false, configurable: true })
   store.cafes = [fixtures.cafe]
   store.profiles = [fixtures.profile]
   store.staff_attendance ||= seedAttendance(store.staff_shifts || [], fixtures.cafe.id)
@@ -431,6 +447,13 @@ export function createMockSupabase(fixtures, { userId = 'owner-1' } = {}) {
       if (billingResult) {
         await new Promise((resolve) => window.setTimeout(resolve, 150))
         return billingResult
+      }
+      if (name === 'app_cafe_resolve') return { data: { status: 'ok', cafe: { id: fixtures.cafe.id, name: fixtures.cafe.name, app_code: fixtures.cafe.app_code } }, error: null }
+      if (name === 'owner_set_app_code') {
+        const code = String(args.p_code || '').trim().toLowerCase()
+        if (code === 'bentrok') return { data: null, error: { message: 'Kode ini sudah dipakai kafe lain', code: '23505' } }
+        fixtures.cafe.app_code = code
+        return { data: code, error: null }
       }
       const attendanceResult = attendanceRpc(store, fixtures.team, name, args, userId)
       if (attendanceResult) {

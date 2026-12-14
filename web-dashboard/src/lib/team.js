@@ -7,6 +7,10 @@ import { friendlyError } from './db.js'
 export const EDGE_FUNCTION_MISSING =
   'Fungsi server "staff-admin" tidak ditemukan (404). Pastikan sudah di-deploy dengan nama persis staff-admin.'
 
+export const EDGE_FUNCTION_WRONG_VERSION =
+  'Fungsi server "staff-admin" belum berisi kode yang benar (masih contoh bawaan Supabase), jadi tidak ada akun yang dibuat. '
+  + 'Deploy ulang: Supabase → Edge Functions → staff-admin → ganti SEMUA kode dengan isi supabase/functions/staff-admin/index.ts → Deploy.'
+
 /** Browser tidak mendapat jawaban sama sekali — biasanya ditolak sebelum masuk fungsi. */
 export const EDGE_FUNCTION_UNREACHABLE =
   'Fungsi server "staff-admin" tidak bisa dihubungi. Cek di Supabase → Edge Functions: (1) fungsi bernama persis staff-admin, '
@@ -28,6 +32,9 @@ export async function staffAdmin(supabase, payload) {
   const { data, error } = await supabase.functions.invoke('staff-admin', { body: payload })
   if (!error) {
     if (data?.error) throw new Error(data.error)
+    // Fungsi yang benar selalu menjawab { ok: true }. Jawaban lain (mis. {"message":"Hello undefined!"} dari contoh
+    // bawaan Supabase) berarti kode staff-admin belum ter-deploy — jangan pura-pura sukses.
+    if (data?.ok !== true) throw new Error(EDGE_FUNCTION_WRONG_VERSION)
     return data
   }
   const status = error.context?.status

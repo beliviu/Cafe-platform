@@ -9,7 +9,7 @@ import { buildTheme } from './theme.js'
 import { useThemeMode } from './themeMode.js'
 import { BRANDING_CAFE_COLUMNS, friendlyError } from './db.js'
 
-const BUCKET = 'cafe-assets'
+export const BUCKET = 'cafe-assets'
 const CACHE_KEY = 'dailybrew.brand'
 const DEFAULT_FAVICON = '/favicon.svg'
 

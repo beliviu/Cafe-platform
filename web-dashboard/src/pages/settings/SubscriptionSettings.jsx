@@ -2,7 +2,7 @@
  * Pengaturan → Langganan (file 10): paket, status, fitur, pemakaian vs batas.
  * Bayar & ganti paket sendiri lewat BillingCard (file 14 + Edge Function subscription-billing).
  */
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { Check, Minus } from 'lucide-react'
 import { useAuth } from '../../auth/useAuth.js'
@@ -42,7 +42,6 @@ export function SubscriptionSettings() {
     return { ...data, checked_at: Date.now() }
   }, [cafe.id, supabase])
   const { data, error, reload } = useLoader(features?.security ? load : null)
-  const [billingKey, setBillingKey] = useState(0)
 
   if (!features?.security) return <Card className="settings-card"><CardHeader title="Langganan" /><EmptyState compact title="Belum tersedia" description={SECURITY_REQUIRED} /></Card>
   if (error) return <Card className="settings-card"><ErrorState compact message={error} onRetry={reload} /></Card>
@@ -63,8 +62,7 @@ export function SubscriptionSettings() {
         {trialOver && <p className="ui-field-error">Masa coba berakhir: fitur paket Pro dikunci sampai langganan diaktifkan. Data tetap aman.</p>}
       </Card>
 
-      <BillingCard key={billingKey} supabase={supabase} cafeId={cafe.id} cafeName={cafe.name} plans={data.plans} currentPlan={data.subscribed_plan} onPaid={reload} />
-      <ReferralCard supabase={supabase} cafeId={cafe.id} cafeName={cafe.name} onClaimed={() => setBillingKey((value) => value + 1)} />
+      <BillingCard supabase={supabase} cafeId={cafe.id} cafeName={cafe.name} plans={data.plans} currentPlan={data.subscribed_plan} onPaid={reload} />
 
       <div className="fin-grid">
         <Card className="settings-card">
@@ -123,4 +121,11 @@ export function SubscriptionSettings() {
       )}
     </div>
   )
+}
+
+/** Baris "Referral": kartu kode referral & kredit (dulu di bawah Langganan). */
+export function ReferralSettings() {
+  const { cafe } = useOutletContext()
+  const { supabase } = useAuth()
+  return <ReferralCard supabase={supabase} cafeId={cafe.id} cafeName={cafe.name} onClaimed={() => {}} />
 }

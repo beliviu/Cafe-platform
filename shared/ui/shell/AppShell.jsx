@@ -4,6 +4,9 @@
  *   indikator yang meluncur dengan efek pegas; grup menu berlabel; badge jumlah.
  *     grouped = false → semua grup tampil dengan label (admin: sedikit menu).
  *     grouped = true  → grup bisa dibuka-tutup; saat ciut, rail menampilkan ikon grup + menu melayang (owner: banyak menu).
+ * - footerNavigation (opsional): menu di atas kaki sidebar. Grup berlabel + ikon dengan > 1 menu = lipatan
+ *   (tertutup secara default, terbuka bila halaman aktif ada di dalamnya); grup tanpa label = daftar biasa.
+ *   Saat ciut, semua ikonnya tampil di rail.
  * - < 768px: bar atas + drawer menu; mobileNav="bottom" menambah menu bawah (staff).
  * - Ctrl/Cmd+K: palet perintah (halaman, mode tampilan, animasi, + pencarian data lewat prop `search`).
  */
@@ -106,6 +109,47 @@ function Account({ account, collapsed = false }) {
   )
 }
 
+const NO_FOOTER = []
+const isFoldable = (group) => Boolean(group.label) && group.items.length > 1
+
+/** Menu bawah sidebar (di atas akun). `rail`: hanya ikon bertooltip; lipatan dibentangkan. */
+function FooterNav({ footer, pathname, openFooter, onToggle, onNavigate, rail = false }) {
+  if (!footer.length) return null
+  if (rail) {
+    return (
+      <nav className="sb-foot is-rail" aria-label="Menu lainnya">
+        {footer.map((group, index) => (
+          <ul key={group.label || `grup-${index}`}>{group.items.map((item) => <NavItem key={item.to} item={item} rail onNavigate={onNavigate} />)}</ul>
+        ))}
+      </nav>
+    )
+  }
+  return (
+    <nav className="sb-foot" aria-label="Menu lainnya">
+      {footer.map((group, index) => {
+        if (!isFoldable(group)) {
+          return <ul key={group.label || `grup-${index}`}>{group.items.map((item) => <NavItem key={item.to} item={item} onNavigate={onNavigate} />)}</ul>
+        }
+        const Icon = group.icon
+        const hasActive = group.items.some((item) => isItemActive(item, pathname))
+        const open = hasActive || openFooter.includes(group.label)
+        return (
+          <section className={`sb-group sb-foot-group${open ? ' is-open' : ''}${hasActive ? ' has-active' : ''}`} key={group.label}>
+            <button type="button" className="sb-link sb-foot-head" aria-expanded={open} aria-disabled={hasActive || undefined} onClick={() => { if (!hasActive) onToggle(group.label) }}>
+              {Icon && <Icon size={18} aria-hidden="true" />}
+              <span className="sb-link-text">{group.label}</span>
+              <ChevronDown size={15} aria-hidden="true" className="sb-chevron" />
+            </button>
+            <div className="sb-group-body" inert={!open}>
+              <ul>{group.items.map((item) => <NavItem key={item.to} item={item} onNavigate={onNavigate} />)}</ul>
+            </div>
+          </section>
+        )
+      })}
+    </nav>
+  )
+}
+
 function SidebarNav({ navigation, grouped, openGroups, onToggleGroup, activeIndex, onNavigate, pathname }) {
   const scrollRef = useSlidingIndicator('.sb-link.is-active', [pathname, grouped, navigation.length])
   useEffect(() => {
@@ -189,6 +233,7 @@ function RailNav({ navigation, grouped, activeIndex, pathname, flyoutIndex, onGr
 export function AppShell({
   brand,
   navigation,
+  footerNavigation = NO_FOOTER,
   account,
   banner,
   homeTo = '/',
@@ -212,6 +257,7 @@ export function AppShell({
   const appearance = useAppearance()
   const [collapsed, setCollapsed] = useState(() => readStored(`${storageKey}.collapsed`, defaultCollapsed ?? (typeof window !== 'undefined' && window.innerWidth <= 1180)))
   const [openGroups, setOpenGroups] = useState(() => readStored(`${storageKey}.groups`, []))
+  const [openFooter, setOpenFooter] = useState([])
   const [mobileOpen, setMobileOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [flyout, setFlyout] = useState(null)
@@ -219,7 +265,9 @@ export function AppShell({
 
   const activeIndex = navigation.findIndex((group) => group.items.some((item) => isItemActive(item, location.pathname)))
   const activeGroup = navigation[activeIndex]
+  const footerActiveGroup = footerNavigation.find((group) => group.items.some((item) => isItemActive(item, location.pathname)))
   const activeItem = activeGroup?.items.find((item) => isItemActive(item, location.pathname))
+    ?? footerActiveGroup?.items.find((item) => isItemActive(item, location.pathname))
   // Grup halaman aktif selalu terbuka
   const visibleGroups = activeGroup && !openGroups.includes(activeGroup.label) ? [...openGroups, activeGroup.label] : openGroups
 
@@ -245,6 +293,10 @@ export function AppShell({
     })
   }, [activeGroup])
 
+  const toggleFooter = useCallback((label) => {
+    setOpenFooter((current) => (current.includes(label) ? current.filter((item) => item !== label) : [...current, label]))
+  }, [])
+
   function showFlyout(index, node) {
     window.clearTimeout(closeTimer.current)
     const rect = node.getBoundingClientRect()
@@ -264,15 +316,16 @@ export function AppShell({
   }
 
   const entries = useMemo(() => [
-    ...navigation.flatMap((group) => group.items.map((item) => ({ key: `page:${item.to}`, label: item.label, hint: group.label, group: 'Halaman', icon: item.icon, run: () => navigate(item.to) }))),
+    ...[...navigation, ...footerNavigation].flatMap((group) => group.items.map((item) => ({ key: `page:${item.to}`, label: item.label, hint: group.label || 'Lainnya', group: 'Halaman', icon: item.icon, run: () => navigate(item.to) }))),
     ...commands.map((command) => ({ group: 'Perintah', ...command })),
     { key: 'cmd:theme', label: mode === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap', hint: 'Tampilan', group: 'Perintah', icon: mode === 'dark' ? Sun : Moon, run: toggle },
     { key: 'cmd:motion', label: appearance.motion ? 'Matikan animasi' : 'Nyalakan animasi', hint: 'Tampilan', group: 'Perintah', icon: appearance.motion ? ZapOff : Zap, run: () => appearance.set({ motion: !appearance.motion }) },
-  ], [navigation, commands, mode, toggle, appearance, navigate])
+  ], [navigation, footerNavigation, commands, mode, toggle, appearance, navigate])
 
+  const crumbGroup = activeGroup || footerActiveGroup
   const crumbs = [
     ...(crumbRoot ? [{ label: crumbRoot }] : []),
-    ...(grouped && activeGroup && activeGroup.items.length > 1 && activeGroup.label !== activeItem?.label ? [{ label: activeGroup.label }] : []),
+    ...(grouped && crumbGroup?.label && crumbGroup.items.length > 1 && crumbGroup.label !== activeItem?.label ? [{ label: crumbGroup.label }] : []),
     ...(activeItem ? [{ label: activeItem.label, to: extraCrumbs.length ? activeItem.to : undefined }] : crumbRoot ? [] : [{ label: brand.name }]),
     ...extraCrumbs,
   ]
@@ -295,6 +348,7 @@ export function AppShell({
           ? <RailNav navigation={navigation} grouped={grouped} activeIndex={activeIndex} pathname={location.pathname} flyoutIndex={flyout?.index ?? null}
               onGroup={onRailGroup} onGroupEnter={showFlyout} onGroupLeave={hideFlyoutSoon} />
           : <SidebarNav navigation={navigation} grouped={grouped} openGroups={visibleGroups} onToggleGroup={toggleGroup} activeIndex={activeIndex} pathname={location.pathname} />}
+        <FooterNav footer={footerNavigation} pathname={location.pathname} openFooter={openFooter} onToggle={toggleFooter} rail={collapsed} />
         <Account account={account} collapsed={collapsed} />
       </aside>
 
@@ -357,6 +411,7 @@ export function AppShell({
       {mobileOpen && (
         <Drawer title={brand.name} description={brand.tagline} onClose={() => setMobileOpen(false)} className="sb-drawer" size="sm">
           <SidebarNav navigation={navigation} grouped={grouped} openGroups={visibleGroups} onToggleGroup={toggleGroup} activeIndex={activeIndex} pathname={location.pathname} onNavigate={() => setMobileOpen(false)} />
+          <FooterNav footer={footerNavigation} pathname={location.pathname} openFooter={openFooter} onToggle={toggleFooter} onNavigate={() => setMobileOpen(false)} />
           <Account account={account} />
         </Drawer>
       )}

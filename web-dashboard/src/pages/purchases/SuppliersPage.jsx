@@ -110,6 +110,8 @@ function SuppliersContent({ cafe }) {
   )
 }
 
+// supplier = null saat menambah baru. Selalu pakai supplier?.x di sini: satu saja akses tanpa "?."
+// membuat React Compiler membaca supplier.x saat render → halaman crash.
 function SupplierDrawer({ cafeId, supplier, ingredients, orders, onClose, onSaved }) {
   const { supabase } = useAuth()
   const { toast } = useToast()
@@ -144,7 +146,7 @@ function SupplierDrawer({ cafeId, supplier, ingredients, orders, onClose, onSave
       address: form.address.trim() || null, payment_terms_days: terms, notes: form.notes.trim() || null, is_active: form.is_active,
     }
     const { error } = editing
-      ? await supabase.from('suppliers').update(values).eq('id', supplier.id)
+      ? await supabase.from('suppliers').update(values).eq('id', supplier?.id)
       : await supabase.from('suppliers').insert({ ...values, cafe_id: cafeId })
     if (error) {
       toast({ tone: 'error', title: 'Supplier gagal disimpan', description: inventoryError(error) })
@@ -157,9 +159,9 @@ function SupplierDrawer({ cafeId, supplier, ingredients, orders, onClose, onSave
   }
 
   async function remove() {
-    const { error } = await supabase.from('suppliers').delete().eq('id', supplier.id)
+    const { error } = await supabase.from('suppliers').delete().eq('id', supplier?.id)
     if (error) throw new Error(inventoryError(error))
-    toast({ title: `${supplier.name} dihapus` })
+    toast({ title: `${supplier?.name} dihapus` })
     onSaved()
     onClose()
   }
@@ -167,14 +169,14 @@ function SupplierDrawer({ cafeId, supplier, ingredients, orders, onClose, onSave
   const payable = orders.filter((po) => po.status !== 'cancelled').reduce((sum, po) => sum + Math.max(outstandingOf(po), 0), 0)
   return (
     <Drawer
-      title={editing ? supplier.name : 'Tambah supplier'}
+      title={editing ? supplier?.name : 'Tambah supplier'}
       description={editing ? `${orders.length} PO · utang ${formatRupiah(payable)}` : 'Kontak dan termin pembayaran.'}
       size={editing ? 'lg' : 'md'}
       onClose={saving ? undefined : onClose}
       footer={(
         <>
           {editing && !orders.length && <Button variant="ghost" icon={Trash2} className="drawer-footer-start" onClick={() => setConfirmDelete(true)}>Hapus</Button>}
-          {editing && orders.length > 0 && <Button as={Link} variant="ghost" className="drawer-footer-start" to={`${base}/purchases?supplier=${supplier.id}`}>Lihat PO</Button>}
+          {editing && orders.length > 0 && <Button as={Link} variant="ghost" className="drawer-footer-start" to={`${base}/purchases?supplier=${supplier?.id}`}>Lihat PO</Button>}
           <Button variant="ghost" onClick={onClose} disabled={saving}>Batal</Button>
           <Button type="submit" form="supplier-form" loading={saving}>{editing ? 'Simpan' : 'Tambah supplier'}</Button>
         </>

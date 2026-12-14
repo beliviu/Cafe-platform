@@ -15,6 +15,7 @@ import {
 } from '../../lib/attendance.js'
 import { addDaysToKey, formatTime, jakartaDateKey, startOfJakartaDay } from '../../lib/format.js'
 import { useLoader, useOwnerBase } from '../../lib/inventory.js'
+import { AttendanceGraceSection } from '../../components/settings/AttendanceGraceSection.jsx'
 
 const VIEWS = [{ value: 'day', label: 'Harian' }, { value: 'month', label: 'Rekap bulan' }]
 
@@ -30,10 +31,10 @@ function addMonths(key, delta) {
 export function AttendancePage() {
   const { cafe, features } = useOutletContext()
   if (!features?.attendance) return <Card><EmptyState title="Belum tersedia" description={ATTENDANCE_REQUIRED} /></Card>
-  return <AttendanceContent cafe={cafe} />
+  return <AttendanceContent cafe={cafe} features={features} />
 }
 
-function AttendanceContent({ cafe }) {
+function AttendanceContent({ cafe, features }) {
   const { supabase } = useAuth()
   const base = useOwnerBase()
   const [view, setView] = useState('day')
@@ -50,6 +51,7 @@ function AttendanceContent({ cafe }) {
         </Link>
       </div>
       {view === 'day' ? <DailyView cafe={cafe} /> : <MonthlyView cafe={cafe} />}
+      <AttendanceGraceSection cafeId={cafe.id} features={features} />
     </div>
   )
 }

@@ -19,7 +19,7 @@
   box-shadow: var(--shadow-hover);
   transition: width var(--dur-3) var(--ease-out);
 }
-.sb-head { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 0 8px 6px; }
+.sb-head { display: flex; flex-shrink: 0; align-items: center; gap: 4px; min-height: 44px; padding: 0 0 8px 6px; }
 .sb-brand { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; border-radius: var(--radius-md); }
 .sb-brand-text { display: grid; gap: 2px; min-width: 0; animation: ui-fade var(--dur-3) var(--ease-out); }
 .sb-brand-text strong { overflow: hidden; color: var(--text); font: 600 var(--text-lg)/1.15 var(--font-serif); letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
@@ -108,6 +108,20 @@
 .sb-scroll.is-rail .sb-badge { position: absolute; top: 2px; right: 0; min-width: 18px; padding: 1px 5px; border: 2px solid var(--sidebar); }
 .sb-account.is-collapsed { flex-direction: column; gap: 4px; padding: 12px 0 0; }
 .sb-account.is-collapsed .sb-account-tools { flex: 0 0 auto; flex-direction: column; margin: 0; }
+
+/* Menu bawah sidebar (footerNavigation): lipatan "Lanjutan" + daftar biasa, di atas akun */
+.sb-foot { display: grid; flex-shrink: 0; gap: 2px; padding-top: 8px; border-top: 1px solid var(--line); }
+.sb-foot ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.sb-foot-group { display: grid; gap: 2px; }
+.sb-foot-head { cursor: pointer; }
+.sb-foot-head[aria-disabled="true"] { cursor: default; }
+.sb-foot-head .sb-chevron { margin-left: auto; color: var(--text-3); }
+.sb-foot-group.has-active .sb-foot-head { color: var(--text); }
+.sb-foot-group .sb-group-body .sb-link { padding-left: 24px; }
+.sb-foot .sb-link.is-active, .sb-foot .sb-link.is-active:hover { background: var(--accent-soft); }
+.sb-foot.is-rail { justify-items: center; gap: 0; }
+.sb-foot.is-rail ul + ul { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+.sb-foot.is-rail .sb-link { justify-content: center; width: 44px; min-height: 44px; padding: 0; }
 
 /* Menu melayang (rail + grup) */
 .sb-flyout {
@@ -242,3 +256,10 @@
 .access-v2-card h1 { font-size: var(--text-xl); }
 .access-v2-card p { margin: 0 0 8px; color: var(--text-2); font-size: var(--text-base); line-height: 1.6; }
 .access-v2-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+/* Layar pendek (mis. laptop 768px dengan zoom): seluruh sidebar ikut digulir, bukan menu yang tergencet */
+@media (min-width: 768px) and (max-height: 760px) {
+  .sb { overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+  .sb > * { flex-shrink: 0; }
+  .sb-scroll { flex: 0 0 auto; overflow: visible; }
+}

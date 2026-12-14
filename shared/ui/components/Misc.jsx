@@ -1,13 +1,18 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react'
 import { IconButton } from './Button.jsx'
+import { Menu } from './Menu.jsx'
 
 const formatNumber = (value) => new Intl.NumberFormat('id-ID').format(value)
 
 /**
  * Judul halaman: konteks kecil (eyebrow), judul Fraunces, deskripsi, aksi di kanan.
  * hero: judul besar (44px di layar lebar) — untuk sapaan dashboard.
+ * Pola halaman: SATU aksi utama (primaryAction). Aksi lain lewat moreActions → menu "⋯".
+ * moreActions: [{ label, icon, onSelect, disabled?, tone? }]. Prop lama `actions` tetap diterima.
  */
-export function PageHeader({ eyebrow, title, description, actions, hero = false, children }) {
+export function PageHeader({ eyebrow, title, description, actions, primaryAction, moreActions, hero = false, children }) {
+  const hasMore = Array.isArray(moreActions) && moreActions.length > 0
+  const hasActions = actions || primaryAction || hasMore
   return (
     <header className="ui-page-header">
       <div className="ui-page-header-text">
@@ -16,7 +21,19 @@ export function PageHeader({ eyebrow, title, description, actions, hero = false,
         {description && <p className="ui-page-description">{description}</p>}
         {children}
       </div>
-      {actions && <div className="ui-page-actions">{actions}</div>}
+      {hasActions && (
+        <div className="ui-page-actions">
+          {actions}
+          {hasMore && (
+            <Menu
+              label="Aksi lain"
+              items={moreActions}
+              trigger={({ props }) => <IconButton icon={MoreHorizontal} label="Aksi lain" variant="secondary" tooltipSide="bottom" {...props} />}
+            />
+          )}
+          {primaryAction}
+        </div>
+      )}
     </header>
   )
 }

@@ -423,7 +423,7 @@ function CartPanel({ cart, setCart, totals, settings, tables, placed, busy, onEd
 
       <div className="pos-cart-tools">
         <Button size="sm" variant="ghost" icon={PercentCircle} onClick={onDiscount} disabled={empty || discountLimit <= 0}
-          title={discountLimit <= 0 ? 'Diskon staff dimatikan owner (Pengaturan → Pajak & biaya)' : undefined}>
+          title={discountLimit <= 0 ? 'Diskon staff dimatikan owner (Pengaturan → Pembayaran → Diskon kasir)' : undefined}>
           {cart.discount ? 'Ubah diskon' : 'Diskon'}
         </Button>
         <Button size="sm" variant="ghost" icon={PauseCircle} onClick={onHold} disabled={empty || Boolean(placed)}>Tahan</Button>

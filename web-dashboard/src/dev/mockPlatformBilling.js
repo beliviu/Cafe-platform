@@ -1,5 +1,5 @@
 /*
- * KHUSUS DEV: tagihan langganan Dailybrew (file 14 + 17) untuk /preview/owner/settings/subscription.
+ * KHUSUS DEV: tagihan langganan Dailybrew (file 14 + 17) untuk /preview/owner/settings/akun/langganan.
  * Bentuk data = keluaran fungsi SQL owner_invoices / owner_invoice_apply_promo / owner_referral_* .
  * ?mock_billing=suspended → kafe tampil nonaktif karena tagihan; ?mock_billing=warning → peringatan nonaktif.
  */

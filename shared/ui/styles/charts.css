@@ -5,6 +5,7 @@
 .chart:focus-visible, .chart-plot:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 4px; }
 .chart-svg { display: block; overflow: visible; }
 .chart-grid { stroke: var(--line); stroke-width: 1; shape-rendering: crispEdges; }
+.chart-hit { fill: transparent; cursor: crosshair; }
 .chart-baseline { stroke: var(--border-strong); stroke-width: 1; shape-rendering: crispEdges; }
 .chart-cross { stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 3 3; }
 .chart-tick { fill: var(--text-3); font: 500 12px var(--font-sans); font-variant-numeric: tabular-nums; }

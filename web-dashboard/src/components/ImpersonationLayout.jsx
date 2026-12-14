@@ -17,6 +17,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { AuthContext } from '../auth/AuthContext.js'
 import { OWNER_NAVIGATION } from '../config/ownerNavigation.js'
 import { brandOf, useDocumentBranding } from '../lib/branding.js'
+import { useAppBackdrop } from '../lib/useAppBackdrop.js'
 import { cafeColumns, detectDbFeatures } from '../lib/db.js'
 import { fetchCafeFlags } from '../lib/platformScale.js'
 import { resilientFetch } from '../lib/resilientFetch.js'
@@ -114,6 +115,7 @@ export function ImpersonationLayout() {
 
   const brand = state.cafe ? brandOf(state.cafe) : null
   useDocumentBranding(brand, 'Lihat sebagai')
+  useAppBackdrop({ cafe: state.cafe, features: state.features, supabase: client })
   const navigation = useMemo(() => OWNER_NAVIGATION.map((group) => ({
     ...group,
     items: group.items.map((item) => ({ ...item, to: item.to === '/' ? PREFIX : `${PREFIX}${item.to}` })),

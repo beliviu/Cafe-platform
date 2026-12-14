@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { ArrowRight, Check, PartyPopper } from 'lucide-react'
 import { Link, useLocation, useOutletContext } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth.js'
-import { Button, Card, CardHeader, EmptyState, ErrorState, PageHeader, Progress, SkeletonRows } from '../components/ui/index.js'
+import { Button, Card, EmptyState, ErrorState, PageHeader, Progress, SkeletonRows } from '../components/ui/index.js'
 import { fetchSetupProgress, ownerBase, SETUP_STEPS } from '../lib/platformScale.js'
 
 function useSetup(supabase, cafeId) {
@@ -80,14 +80,16 @@ export function SetupCard({ supabase, cafeId }) {
   const { data } = useSetup(supabase, cafeId)
   if (!data || data.done >= data.total) return null
   const nextStep = data.steps.find((step) => step.key === data.stuck_key)
+  // Satu baris ringkas: progres + langkah berikutnya + tombol. Hilang sendiri saat setup lengkap.
   return (
-    <Card className="start-card">
-      <CardHeader title="Siapkan kafe Anda" description={nextStep ? `Langkah berikutnya: ${nextStep.label}` : undefined}
-        actions={<Button as={Link} to={`${ownerBase(pathname)}/mulai`} size="sm" iconRight={ArrowRight}>Lanjutkan setup</Button>} />
-      <div className="start-progress">
-        <strong className="tabular">{data.done}/{data.total}</strong>
-        <Progress value={(data.done / data.total) * 100} label="Kemajuan setup" />
+    <Card className="start-strip" padding="sm" aria-label="Siapkan kafe">
+      <span className="start-strip-count tabular" aria-hidden="true">{data.done}/{data.total}</span>
+      <div className="start-strip-text">
+        <strong>Siapkan kafe Anda</strong>
+        {nextStep && <span>Berikutnya: {nextStep.label}</span>}
+        <Progress value={(data.done / data.total) * 100} label={`${data.done} dari ${data.total} langkah setup selesai`} />
       </div>
+      <Button as={Link} to={`${ownerBase(pathname)}/mulai`} size="sm" variant="soft" iconRight={ArrowRight}>Lanjutkan</Button>
     </Card>
   )
 }

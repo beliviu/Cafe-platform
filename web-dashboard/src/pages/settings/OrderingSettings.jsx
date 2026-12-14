@@ -1,6 +1,6 @@
 /*
- * Pengaturan → Pesanan app (file 08): jeda pesanan, pesanan terjadwal, estimasi waktu siap, QR meja.
- * Jam buka diatur di tab Operasional; app menolak pesanan saat kafe tutup.
+ * Pengaturan → Pesanan (file 08): baris "jeda" (OrderingPauseSettings) dan "aturan" (OrderingRulesSettings):
+ * pesanan terjadwal, estimasi waktu siap, QR meja. Jam buka diatur di Kafe saya → Jam buka; app menolak pesanan saat kafe tutup.
  */
 import { useCallback, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
@@ -13,7 +13,7 @@ import { rpc } from '../../lib/pos.js'
 
 const KEYS = ['scheduled_orders_enabled', 'prep_minutes_base', 'prep_minutes_per_order', 'qr_ordering_enabled']
 
-export function OrderingSettings() {
+function OrderingGate({ children }) {
   const { cafe, features } = useOutletContext()
   const { supabase } = useAuth()
   const load = useCallback(async () => {
@@ -29,11 +29,22 @@ export function OrderingSettings() {
   if (!features?.customer) return <Card className="settings-card"><CardHeader title="Pesanan app" /><EmptyState compact title="Belum tersedia" description={CUSTOMER_REQUIRED} /></Card>
   if (error) return <Card className="settings-card"><ErrorState compact message={error} onRetry={reload} /></Card>
   if (!data) return <Card className="settings-card"><SkeletonRows rows={4} label="Memuat pengaturan" /></Card>
+  return children({ cafeId: cafe.id, data, reload })
+}
+
+export function OrderingPauseSettings() {
   return (
-    <div className="settings-stack">
-      <PauseCard cafeId={cafe.id} settings={data.settings} status={data.status} onSaved={reload} />
-      <OrderingForm key={JSON.stringify(data.settings)} cafeId={cafe.id} settings={data.settings} onSaved={reload} />
-    </div>
+    <OrderingGate>
+      {({ cafeId, data, reload }) => <PauseCard key={JSON.stringify(data.settings)} cafeId={cafeId} settings={data.settings} status={data.status} onSaved={reload} />}
+    </OrderingGate>
+  )
+}
+
+export function OrderingRulesSettings() {
+  return (
+    <OrderingGate>
+      {({ cafeId, data, reload }) => <OrderingForm key={JSON.stringify(data.settings)} cafeId={cafeId} settings={data.settings} onSaved={reload} />}
+    </OrderingGate>
   )
 }
 

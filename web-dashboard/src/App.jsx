@@ -48,20 +48,14 @@ const OrdersPage = lazy(() =>
 const SettingsLayout = lazy(() =>
   import('./pages/settings/SettingsLayout.jsx').then((module) => ({ default: module.SettingsLayout })),
 )
-const GeneralSettings = lazy(() => import('./pages/settings/SettingsPages.jsx').then((module) => ({ default: module.GeneralSettings })))
-const OperationsSettings = lazy(() => import('./pages/settings/SettingsPages.jsx').then((module) => ({ default: module.OperationsSettings })))
-const ChargesSettings = lazy(() => import('./pages/settings/SettingsPages.jsx').then((module) => ({ default: module.ChargesSettings })))
-const AppearanceSettings = lazy(() => import('./pages/settings/AppearanceSettings.jsx').then((module) => ({ default: module.AppearanceSettings })))
-const ReceiptSettings = lazy(() => import('./pages/settings/SettingsPages.jsx').then((module) => ({ default: module.ReceiptSettings })))
-const OrderingSettings = lazy(() => import('./pages/settings/OrderingSettings.jsx').then((module) => ({ default: module.OrderingSettings })))
+const SettingsIndex = lazy(() => import('./pages/settings/SettingsDetail.jsx').then((module) => ({ default: module.SettingsIndex })))
+const SettingsSection = lazy(() => import('./pages/settings/SettingsDetail.jsx').then((module) => ({ default: module.SettingsSection })))
+const SettingsDetail = lazy(() => import('./pages/settings/SettingsDetail.jsx').then((module) => ({ default: module.SettingsDetail })))
 const LoyaltyPage = lazy(() => import('./pages/customers/LoyaltyPage.jsx').then((module) => ({ default: module.LoyaltyPage })))
 const ReviewsPage = lazy(() => import('./pages/customers/ReviewsPage.jsx').then((module) => ({ default: module.ReviewsPage })))
 const SupportPage = lazy(() => import('./pages/customers/SupportPage.jsx').then((module) => ({ default: module.SupportPage })))
 const StaffSupportPage = lazy(() => import('./pages/customers/SupportPage.jsx').then((module) => ({ default: module.StaffSupportPage })))
-const PaymentSettings = lazy(() => import('./pages/settings/PaymentSettings.jsx').then((module) => ({ default: module.PaymentSettings })))
 const OnlinePaymentsPage = lazy(() => import('./pages/payments/OnlinePaymentsPage.jsx').then((module) => ({ default: module.OnlinePaymentsPage })))
-const SubscriptionSettings = lazy(() => import('./pages/settings/SubscriptionSettings.jsx').then((module) => ({ default: module.SubscriptionSettings })))
-const TablesSettings = lazy(() => import('./pages/settings/TablesSettings.jsx').then((module) => ({ default: module.TablesSettings })))
 const TeamLayout = lazy(() => import('./pages/team/TeamPages.jsx').then((module) => ({ default: module.TeamLayout })))
 const MembersPage = lazy(() => import('./pages/team/TeamPages.jsx').then((module) => ({ default: module.MembersPage })))
 const ShiftsPage = lazy(() => import('./pages/team/TeamPages.jsx').then((module) => ({ default: module.ShiftsPage })))
@@ -138,15 +132,9 @@ function ownerRoutes() {
         <Route path="activity" element={<ActivityPage />} />
       </Route>
       <Route path="settings" element={<SettingsLayout />}>
-        <Route index element={<GeneralSettings />} />
-        <Route path="operations" element={<OperationsSettings />} />
-        <Route path="charges" element={<ChargesSettings />} />
-        <Route path="ordering" element={<OrderingSettings />} />
-        <Route path="payments" element={<PaymentSettings />} />
-        <Route path="subscription" element={<SubscriptionSettings />} />
-        <Route path="tables" element={<TablesSettings />} />
-        <Route path="receipt" element={<ReceiptSettings />} />
-        <Route path="appearance" element={<AppearanceSettings />} />
+        <Route index element={<SettingsIndex />} />
+        <Route path=":section" element={<SettingsSection />} />
+        <Route path=":section/:row" element={<SettingsDetail />} />
       </Route>
     </>
   )

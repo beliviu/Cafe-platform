@@ -9,6 +9,9 @@ export const SETTINGS_COLUMNS = [
   'cafe_id', 'timezone', 'currency', 'tax_enabled', 'tax_name', 'tax_rate', 'tax_inclusive',
   'service_charge_enabled', 'service_charge_rate', 'service_charge_taxable', 'rounding_unit', 'order_types',
   'receipt_header', 'receipt_footer', 'receipt_show_logo', 'receipt_show_address', 'receipt_paper_mm', 'updated_at',
+  // Dipakai ringkasan Pengaturan + form Diskon/Absensi; semuanya ada di snapshot live 2026-12-14.
+  'staff_max_discount_pct', 'qris_image_url', 'payment_gateway_enabled', 'ordering_paused', 'scheduled_orders_enabled',
+  'prep_minutes_base', 'attendance_grace_minutes',
 ].join(', ')
 
 export const ORDER_TYPE_LABELS = { dine_in: 'Makan di tempat', takeaway: 'Bawa pulang' }

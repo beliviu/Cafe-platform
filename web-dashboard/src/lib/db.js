@@ -29,7 +29,7 @@ function probeColumns(supabase, table, columns) {
 }
 
 /**
- * { operations, branding, phase3, inventory, pos, finance, customer, payments, security, bi } — true bila migrasi 02 / 03 / 04 / 05 / 06 / 07 / 08 / 09 / 10 / 11 sudah diterapkan. Di-cache per klien.
+ * { operations, branding, phase3, inventory, pos, finance, customer, payments, security, bi, attendance, appCode, background } — true bila migrasi 02 / 03 / 04 / 05 / 06 / 07 / 08 / 09 / 10 / 11 / 22 / 23 / 24 sudah diterapkan. Di-cache per klien.
  * Kolom yang belum ada membuat select gagal, jadi UI memilih kolom berdasarkan hasil ini.
  */
 export function detectDbFeatures(supabase) {
@@ -46,7 +46,9 @@ export function detectDbFeatures(supabase) {
       probeColumns(supabase, 'plans', 'code'),
       probeColumns(supabase, 'ai_advisor_logs', 'id'),
       probeColumns(supabase, 'staff_attendance', 'id'),
-    ]).then(([operations, branding, phase3, inventory, pos, finance, customer, payments, security, bi, attendance]) => ({ operations, branding, phase3, inventory, pos, finance, customer, payments, security, bi, attendance }))
+      probeColumns(supabase, 'cafes', 'app_code'),
+      probeColumns(supabase, 'cafes', 'background'),
+    ]).then(([operations, branding, phase3, inventory, pos, finance, customer, payments, security, bi, attendance, appCode, background]) => ({ operations, branding, phase3, inventory, pos, finance, customer, payments, security, bi, attendance, appCode, background }))
     featureCache.set(supabase, probe)
   }
   return featureCache.get(supabase)
@@ -64,6 +66,8 @@ export function cafeColumns(features) {
     + (features?.operations ? OPERATION_CAFE_COLUMNS : '')
     + (features?.branding ? `, ${BRANDING_CAFE_COLUMNS}` : '')
     + (features?.phase3 ? PHASE3_CAFE_COLUMNS : '')
+    + (features?.appCode ? ', app_code' : '')
+    + (features?.background ? ', background' : '')
 }
 
 export const PHASE3_REQUIRED = 'Fitur ini aktif setelah file supabase/usulan/04-owner-dashboard.sql dijalankan.'

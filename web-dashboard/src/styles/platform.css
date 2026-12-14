@@ -57,6 +57,18 @@
 .start-text small { color: var(--text-3); font-size: var(--text-xs); }
 .start-steps li.is-done .start-text strong { color: var(--text-2); }
 .start-card { margin-bottom: 16px; }
+/* Dashboard: pengingat setup satu baris */
+.start-strip { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); margin-bottom: var(--space-5); }
+.start-strip-count { display: grid; place-items: center; width: 48px; height: 48px; color: var(--accent-ink); background: var(--accent-soft); border-radius: 50%; font-size: var(--text-sm); font-weight: 700; }
+.start-strip-text { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 2px var(--space-3); min-width: 0; }
+.start-strip-text strong { color: var(--text); font-size: var(--text-base); }
+.start-strip-text > span { overflow: hidden; color: var(--text-3); font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
+.start-strip-text .ui-progress { grid-column: 1 / -1; margin-top: 6px; }
+@media (max-width: 640px) {
+  .start-strip { grid-template-columns: auto minmax(0, 1fr); }
+  .start-strip-text { grid-template-columns: minmax(0, 1fr); }
+  .start-strip > .ui-btn { grid-column: 1 / -1; justify-self: stretch; }
+}
 .start-card .start-progress { margin-bottom: 0; }
 
 /* ---------- Lihat-sebagai (admin, baca-saja) ---------- */

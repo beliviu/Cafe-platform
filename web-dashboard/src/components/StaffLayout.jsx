@@ -9,6 +9,7 @@ import { staffNavigation } from '../config/staffNavigation.js'
 import { cafeColumns, detectDbFeatures, setPlanBlockReporter } from '../lib/db.js'
 import { fetchOwnPermissions } from '../lib/permissions.js'
 import { brandOf, cacheBrand, useDocumentBranding } from '../lib/branding.js'
+import { useAppBackdrop } from '../lib/useAppBackdrop.js'
 
 export function StaffLayout() {
   const { session, supabase } = useAuth()
@@ -83,6 +84,8 @@ export function StaffLayout() {
   const brand = staffData ? brandOf(staffData.cafe) : null
   const brandKey = brand ? JSON.stringify(brand) : ''
   useDocumentBranding(brand, 'Staff')
+  // Staff: latar kafe ikut, tapi tanpa kaca supaya papan pesanan & kasir tetap jelas
+  useAppBackdrop({ cafe: staffData?.cafe, features: staffData?.features, supabase, allowGlass: false })
   useEffect(() => {
     if (brandKey) cacheBrand(JSON.parse(brandKey))
   }, [brandKey])

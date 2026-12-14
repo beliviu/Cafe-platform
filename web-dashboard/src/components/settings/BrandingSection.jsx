@@ -1,18 +1,20 @@
 /*
- * Pengaturan → Brand & tampilan (white-label).
- * Owner mengganti logo, nama tampilan, tagline, dan warna brand.
+ * Pengaturan → Kafe saya → Brand (white-label).
+ * Owner mengganti logo, nama tampilan, tagline, dan (opsional) gradasi aksen.
+ * Warna solid & mode gelap/terang TIDAK diatur di sini lagi: hanya di Pengaturan → Tampilan → Warna.
  * Berlaku langsung di web owner/staff (sidebar, tab browser, warna tombol) dan aplikasi customer.
  * Kolom: cafes.app_name, logo_url, tagline, brand_color (file usulan 03), brand_color_2 (file 04, gradasi).
  */
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Check, ImageUp, Palette, RefreshCw, Smartphone, Trash2 } from 'lucide-react'
 import { useAuth } from '../../auth/useAuth.js'
-import { Badge, Button, Card, CardHeader, EmptyState, SegmentedControl, TextField, useToast } from '../ui/index.js'
+import { Badge, Button, Card, CardHeader, EmptyState, TextField, useToast } from '../ui/index.js'
 import { BrandMark } from '../shell/AppShell.jsx'
 import { ImageCropDialog } from '../products/ImageCropDialog.jsx'
 import { brandOf, removeCafeAsset, uploadCafeLogo } from '../../lib/branding.js'
-import { DEFAULT_THEME_COLOR, THEME_GRADIENTS, THEME_PRESETS, buildTheme, isHex as isHexColor } from '../../lib/theme.js'
-import { THEME_PREFERENCES, useThemeMode } from '../../lib/themeMode.js'
+import { DEFAULT_THEME_COLOR, THEME_GRADIENTS, buildTheme, isHex as isHexColor } from '../../lib/theme.js'
+import { useOwnerBase } from '../../lib/inventory.js'
 import { LOGO_IMAGE_SIZE } from '../../lib/imageCrop.js'
 import { saveCafe } from '../../lib/cafe.js'
 import { SectionFooter } from './SettingsShared.jsx'
@@ -79,21 +81,10 @@ function PhonePreview({ brand, color, color2 }) {
   )
 }
 
-/** Mode tampilan per perangkat (tidak disimpan ke database). */
-function ThemeModeField() {
-  const { preference, setPreference } = useThemeMode()
-  return (
-    <div className="ui-field">
-      <span className="ui-field-label">Mode tampilan di perangkat ini</span>
-      <SegmentedControl label="Mode tampilan" value={preference} onChange={setPreference} options={THEME_PREFERENCES} />
-      <p className="ui-field-hint">Berlaku langsung untuk browser ini. Bisa juga diganti dari tombol matahari/bulan di sidebar.</p>
-    </div>
-  )
-}
-
 export function BrandingSection({ cafe, features, onSaved }) {
   const { supabase } = useAuth()
   const { toast } = useToast()
+  const base = useOwnerBase()
   const initial = initialForm(cafe)
   const [form, setForm] = useState(initial)
   const [logoFile, setLogoFile] = useState(null)
@@ -110,7 +101,7 @@ export function BrandingSection({ cafe, features, onSaved }) {
   if (!features?.branding) {
     return (
       <Card className="settings-card">
-        <CardHeader icon={Palette} title="Brand & tampilan" description="Logo, nama tampilan, dan warna untuk web & aplikasi." />
+        <CardHeader icon={Palette} title="Brand" description="Logo, nama tampilan, dan aksen untuk web & aplikasi." />
         <EmptyState
           compact
           icon={Palette}
@@ -214,8 +205,8 @@ export function BrandingSection({ cafe, features, onSaved }) {
     <Card as="form" onSubmit={handleSubmit} noValidate className="settings-card">
       <CardHeader
         icon={Palette}
-        title="Brand & tampilan"
-        description="Logo, nama, dan warna ini dipakai di web owner, web staff, dan aplikasi customer."
+        title="Brand"
+        description="Logo, nama, dan aksen ini dipakai di web owner, web staff, dan aplikasi customer."
       />
 
       <div className="brand-layout">
@@ -270,8 +261,8 @@ export function BrandingSection({ cafe, features, onSaved }) {
           />
 
           <fieldset className="brand-colors">
-            <legend className="ui-field-label">Palet warna</legend>
-            <p className="ui-field-hint">Satu warna menghasilkan seluruh palet: sidebar, latar, kartu, garis, tombol, dan grafik — mode gelap & terang.</p>
+            <legend className="ui-field-label">Gradasi aksen</legend>
+            <p className="ui-field-hint">Aksen solid atau gradasi dua warna. Satu warna menghasilkan seluruh palet — mode gelap & terang.</p>
             <div className="brand-mode" role="radiogroup" aria-label="Gaya warna">
               <button type="button" role="radio" aria-checked={!gradientMode} className={`brand-mode-option${!gradientMode ? ' is-selected' : ''}`}
                 onClick={() => setField('brand_color_2', '')}>
@@ -320,24 +311,9 @@ export function BrandingSection({ cafe, features, onSaved }) {
                 <p className="ui-field-hint">Gradasi hanya untuk aksen: tombol utama, tanda brand, indikator menu, dan sorotan ringkasan. Latar & teks memakai warna awal.</p>
               </>
             ) : (
-              <div className="brand-swatches">
-                {THEME_PRESETS.map((preset, index) => {
-                  const value = index === 0 ? '' : preset.color
-                  const selected = index === 0 ? !form.brand_color : form.brand_color.toUpperCase() === preset.color
-                  return (
-                    <button key={preset.color} type="button" className={`brand-swatch${selected ? ' is-selected' : ''}`} aria-pressed={selected}
-                      onClick={() => setField('brand_color', value)}>
-                      <span style={{ background: preset.color }}>{selected && <Check size={14} aria-hidden="true" />}</span>
-                      {index === 0 ? `${preset.label} (bawaan)` : preset.label}
-                    </button>
-                  )
-                })}
-                <label className={`brand-swatch brand-swatch-custom${form.brand_color && !THEME_PRESETS.some((preset) => preset.color === form.brand_color.toUpperCase()) ? ' is-selected' : ''}`}>
-                  <input type="color" value={isHexColor(form.brand_color) ? form.brand_color : DEFAULT_THEME_COLOR}
-                    onChange={(event) => setField('brand_color', event.target.value.toUpperCase())} aria-label="Pilih warna sendiri" />
-                  Warna sendiri
-                </label>
-              </div>
+              <p className="ui-field-hint">
+                Warna solid dipilih di <Link to={`${base}/settings/tampilan/warna`}>Tampilan → Warna brand</Link>. Pilih Gradasi di atas bila ingin dua warna.
+              </p>
             )}
             {errors.brand_color && <p className="ui-field-error" role="alert">{errors.brand_color}</p>}
             <p className="ui-field-hint brand-effective">
@@ -346,7 +322,6 @@ export function BrandingSection({ cafe, features, onSaved }) {
             </p>
           </fieldset>
 
-          <ThemeModeField />
         </div>
 
         <aside className="brand-preview" aria-label="Pratinjau brand">

@@ -72,14 +72,14 @@ export async function fetchSetupProgress(supabase, cafeId) {
 
 /** Tujuan & penjelasan tiap langkah setup (kunci sama dengan pa_setup_steps di SQL). */
 export const SETUP_STEPS = {
-  identity: { to: '/settings', hint: 'Isi alamat dan unggah logo kafe.' },
-  hours: { to: '/settings/operations', hint: 'Atur jam buka setiap hari.' },
-  charges: { to: '/settings/charges', hint: 'Nyalakan pajak/service bila dipakai, lalu simpan.' },
+  identity: { to: '/settings/kafe/info', hint: 'Isi alamat dan unggah logo kafe.' },
+  hours: { to: '/settings/kafe/jam-buka', hint: 'Atur jam buka setiap hari.' },
+  charges: { to: '/settings/pembayaran/pajak', hint: 'Nyalakan pajak/service bila dipakai, lalu simpan.' },
   menu: { to: '/products', hint: 'Buat kategori dan minimal 3 produk.' },
-  tables: { to: '/settings/tables', hint: 'Tambah meja lalu cetak QR-nya.' },
+  tables: { to: '/settings/kafe/meja', hint: 'Tambah meja lalu cetak QR-nya.' },
   staff: { to: '/team', hint: 'Undang minimal satu staff kasir.' },
-  payment: { to: '/settings/payments', hint: 'Unggah QRIS statis atau nyalakan pembayaran online.' },
-  receipt: { to: '/settings/receipt', hint: 'Atur kepala & kaki struk, lalu simpan.' },
+  payment: { to: '/settings/pembayaran/qris-kafe', hint: 'Unggah QRIS statis atau nyalakan pembayaran online.' },
+  receipt: { to: '/settings/pembayaran/struk', hint: 'Atur kepala & kaki struk, lalu simpan.' },
 }
 
 /* ---------- Daftar sendiri ---------- */

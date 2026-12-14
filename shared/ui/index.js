@@ -17,6 +17,7 @@ export { Input, RupiahInput, SearchInput, Select, Switch, TextField } from './co
 export { SegmentedControl, Tabs } from './components/SegmentedControl.jsx'
 export { CheckMark, PageHeader, Pagination, Progress, Table, Tooltip } from './components/Misc.jsx'
 export { Menu } from './components/Menu.jsx'
+export { Disclosure } from './components/Disclosure.jsx'
 export { useCountUp, useElementWidth, useSlidingIndicator } from './components/hooks.js'
 
 export { LineChart } from './charts/LineChart.jsx'
@@ -34,3 +35,6 @@ export {
 } from './theme/theme.js'
 export { THEME_PREFERENCES, setThemePreference, toggleThemeMode, useThemeMode } from './theme/themeMode.js'
 export { RADIUS_OPTIONS, motionEnabled, setAppearance, useAppearance } from './theme/appearance.js'
+export {
+  BACKGROUND_GRADIENTS, BACKGROUND_SWATCHES, BACKGROUND_TYPES, BLUR_MAX, OVERLAY_MAX, backgroundVars, effectiveOverlay, glassVars, minOverlay, normalizeBackground,
+} from './theme/background.js'

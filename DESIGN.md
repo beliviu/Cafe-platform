@@ -122,12 +122,15 @@ Yang sudah ada:
 | `TextField` (`Input`), `Select`, `SearchInput`, `Switch`, `RupiahInput` | `label`, `hint`, `error` |
 | `SegmentedControl`, `Tabs` | pilihan tunggal; panah kiri/kanan untuk keyboard |
 | `Table` | `columns`, `rows`, `onRowClick`; otomatis bisa digeser horizontal di HP |
+| `.data-table` (web owner) | di HP (≤ 640px) tiap baris jadi kartu: sel pertama = judul, sel lain dua kolom dengan nama kolom di atas nilai (label diisi otomatis dari `thead` oleh `useTableLabels`). Tabel matriks diberi `shift-table` / `inv-count-table` agar tetap tabel |
 | `Dialog`, `Drawer`, `ConfirmDialog` | `ConfirmDialog` tidak menutup sendiri: `onConfirm` yang menutup |
 | `ToastProvider`, `useToast` | `toast({ title, description, tone, action })` |
 | `Tooltip` | untuk elemen selain tombol ikon |
 | `Skeleton`, `SkeletonRows`, `SkeletonText` | loading isi halaman memakai skeleton, **bukan spinner** |
 | `EmptyState`, `ErrorState` | kosong = ikon + kalimat + tombol aksi; error = pesan + "Coba lagi" |
-| `Progress`, `CheckMark`, `Menu`, `Pagination`, `PageHeader` | |
+| `PageHeader` | `title`, `description`, **satu** `primaryAction`; aksi jarang dipakai masuk `moreActions` (menu ⋯: `{ label, icon, onSelect, tone }`) |
+| `Disclosure` | bagian yang dilipat ("Detail lainnya"); `id` menyimpan buka/tutup di perangkat; isi baru dirender saat dibuka |
+| `Progress`, `CheckMark`, `Menu`, `Pagination` | |
 | `AppShell` | sidebar mengambang (berjarak `--sb-gap` 12px dari tepi, sudut `--radius-lg`, bayangan halus) + bar atas + palet perintah. `grouped` (grup buka-tutup, untuk menu banyak), `mobileNav="bottom"` (menu bawah di HP), `search` (pencarian data di Ctrl/Cmd+K), `actions`, `extraCrumbs` |
 | `CommandPalette`, `AppearancePanel` | |
 | `LineChart`, `BarChart`, `StackedBarChart`, `DonutChart`, `Sparkline` | SVG buatan sendiri, warna dari token, bisa dibaca dengan keyboard dan pembaca layar |
@@ -161,14 +164,21 @@ toast({ title: 'Tagihan ditandai lunas', tone: 'success' })
 ## 5. Aturan per aplikasi
 
 - **platform-admin** — padat data tapi lega. Beranda: KPI → angka kecil → "Perlu tindakan" (dengan Chat WA) + kafe per paket → grafik 12 bulan → progres setup + kesehatan kafe.
-- **web owner** — menjawab "hari ini untung berapa, apa yang perlu diurus". Dashboard: sapaan → "Perlu perhatian" → KPI → grafik.
+- **web owner** — menjawab "hari ini untung berapa, apa yang perlu diurus".
+  - **Pola halaman:** judul + satu aksi utama → paling banyak 4 angka → isi utama → sisanya dilipat (`Disclosure`). Jangan menumpuk kartu yang setara.
+  - **Dashboard:** sapaan → "Perlu diurus" (3 teratas, urut mendesak) → 4 KPI → satu grafik tren → "Detail lainnya" (dilipat).
+  - **Menu:** 6 grup (Beranda, Penjualan, Menu, Stok, Keuangan, Pelanggan) + bawah: Lanjutan (dilipat), Tim, Pengaturan, Bantuan.
+  - **Pengaturan:** 5 bagian (Kafe saya, Tampilan, Pesanan, Pembayaran, Akun & paket). Tiap bagian = daftar baris *label · nilai sekarang · ›*; form hanya terbuka saat baris dipilih. Di HP bertingkat (bagian → baris → form) dengan tombol kembali. Baris baru didaftarkan di `pages/settings/settingsRegistry.js` (kata kunci cari + ringkasan nilai).
+  - **Latar & glass** (per kafe, `cafes.background`): Otomatis (gradasi tema) · Satu warna · Gradasi · Gambar. Warna latar digeser ke kecerahan mode, jadi aman di gelap & terang. Gambar selalu diberi lapisan peneduh minimal (`minOverlay`) agar teks `--text-3` di panel kaca tetap ≥ 4,5:1. Kaca (`data-glass="on"` di `<html>`, gaya di `styles/glass.css`) hanya aktif bila browser mendukung `backdrop-filter`, mati untuk `prefers-reduced-transparency`, dan **tidak pernah** di web staff.
 - **web staff** (`.is-staff`) — kecepatan di atas keindahan. Target sentuh ≥ 48px, teks besar, kontras tinggi, animasi minimal, nyaman di tablet 10 inci landscape. Papan pesanan: kolom berwarna lembut per status, timer berubah warna (netral → kuning → merah) dan tetap menyebut lama tunggu.
 
 ## 6. Aksesibilitas dan responsif
 
 - Kontras teks ≥ 4,5:1 (dijamin mesin tema untuk aksen apa pun).
 - Semua aksi bisa dengan keyboard; tombol ikon memakai `IconButton` (otomatis ber-`aria-label`).
-- Lebar yang diuji: 1440, 1280, 1024, 390. Di HP sidebar menjadi drawer (owner, admin) atau menu bawah (staff); tabel digeser horizontal, halaman tidak.
+- Lebar yang diuji: 1440, 1280, 1024, 390. Di HP sidebar menjadi drawer (owner, admin) atau menu bawah (staff); tabel daftar owner jadi kartu, tabel lain digeser horizontal, halaman tidak.
+- Layar pendek (tinggi ≤ 760px): seluruh sidebar ikut digulir, isinya tidak boleh tergencet.
+- Filter di HP berpasangan dua per baris; kotak cari dan tombol aksi selebar penuh.
 
 ## 7. Memeriksa perubahan tampilan
 

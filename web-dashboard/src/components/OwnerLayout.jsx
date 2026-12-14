@@ -9,6 +9,7 @@ import { AppShell } from './shell/AppShell.jsx'
 import { PlatformBanner } from './shell/PlatformBanner.jsx'
 import { cafeColumns, detectDbFeatures, setPlanBlockReporter } from '../lib/db.js'
 import { brandOf, cacheBrand, useDocumentBranding } from '../lib/branding.js'
+import { useAppBackdrop } from '../lib/useAppBackdrop.js'
 import { fetchCafeFlags } from '../lib/platformScale.js'
 
 export function OwnerLayout() {
@@ -100,6 +101,7 @@ export function OwnerLayout() {
   const brand = ownerData ? brandOf(ownerData.cafe) : null
   const brandKey = brand ? JSON.stringify(brand) : ''
   useDocumentBranding(brand, 'Owner')
+  useAppBackdrop({ cafe: ownerData?.cafe, features: ownerData?.features, supabase })
   useEffect(() => {
     if (brandKey) cacheBrand(JSON.parse(brandKey))
   }, [brandKey])

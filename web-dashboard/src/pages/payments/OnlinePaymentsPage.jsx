@@ -123,7 +123,7 @@ function OnlinePayments({ cafe }) {
       {data && !data.enabled && (
         <div className="inv-alert" role="status">
           <ScanLine size={18} aria-hidden="true" />
-          <div><strong>QRIS online belum dinyalakan</strong><p>Pelanggan & kasir belum bisa membuat QR dinamis. Nyalakan di <Link to={`${base}/settings/payments`}>Pengaturan → Pembayaran</Link>.</p></div>
+          <div><strong>QRIS online belum dinyalakan</strong><p>Pelanggan & kasir belum bisa membuat QR dinamis. Nyalakan di <Link to={`${base}/settings/pembayaran/qris-online`}>Pengaturan → Pembayaran</Link>.</p></div>
         </div>
       )}
       {summary?.review_count > 0 && (

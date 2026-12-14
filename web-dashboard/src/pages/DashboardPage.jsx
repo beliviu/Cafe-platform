@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import {
-  ArrowRight, BarChart3, Boxes, CalendarClock, CircleCheck, Clock3, Coffee, CreditCard, EyeOff,
+  ArrowRight, BarChart3, Boxes, CalendarClock, ChevronDown, CircleCheck, Clock3, Coffee, CreditCard, EyeOff,
   Flame, PackageOpen, ShoppingBag, TriangleAlert, Wallet,
 } from 'lucide-react'
 import { useAuth } from '../auth/useAuth.js'
@@ -10,7 +10,7 @@ import { ColumnChart } from '../components/charts/ColumnChart.jsx'
 import { DonutChart } from '../components/charts/DonutChart.jsx'
 import { HourHeatmap } from '../components/charts/HourHeatmap.jsx'
 import {
-  Card, CardHeader, DateRangePicker, EmptyState, ErrorState, OrderStatusBadge, PageHeader, PaymentBadge,
+  Card, CardHeader, DateRangePicker, Disclosure, EmptyState, ErrorState, OrderStatusBadge, PageHeader, PaymentBadge,
   Badge, KpiCard, SegmentedControl, Skeleton,
 } from '../components/ui/index.js'
 import { computeDashboard, visibleHours } from '../lib/analytics.js'
@@ -98,7 +98,12 @@ async function loadInventoryAttention(supabase, cafeId) {
   }
 }
 
+const ATTENTION_LIMIT = 3
+const TONE_RANK = { red: 0, amber: 1, neutral: 2 }
+const TONE_WORD = { red: 'Mendesak', amber: 'Perlu dicek', neutral: 'Info' }
+
 function AttentionCard({ attention, features }) {
+  const [showAll, setShowAll] = useState(false)
   const { waitingTooLong, completedUnpaid, inactiveProducts, inventory } = attention
   const unpaidValue = completedUnpaid.reduce((sum, order) => sum + (Number(order.total_amount) || 0), 0)
   const items = [
@@ -150,19 +155,21 @@ function AttentionCard({ attention, features }) {
       detail: 'Pakai dulu atau catat sebagai terbuang',
       to: '/inventory?filter=expiring',
     },
-  ].filter(Boolean)
+  ].filter(Boolean).sort((a, b) => TONE_RANK[a.tone] - TONE_RANK[b.tone])
 
-  const TONE_WORD = { red: 'Mendesak', amber: 'Perlu dicek', neutral: 'Info' }
+  // Pola halaman: paling banyak 3 hal dulu (yang paling mendesak), sisanya dibuka bila perlu.
+  const shown = showAll ? items : items.slice(0, ATTENTION_LIMIT)
+  const hidden = items.length - shown.length
   return (
-    <Card className="dash-attention" aria-label="Perlu perhatian">
+    <Card className="dash-attention" aria-label="Perlu diurus">
       <CardHeader
-        title="Perlu perhatian"
-        description={items.length ? 'Hal yang sebaiknya diurus dulu hari ini' : undefined}
+        title="Perlu diurus"
+        description={items.length ? 'Yang paling mendesak di atas' : undefined}
         actions={items.length ? <Badge tone="amber" dot={false}>{formatNumber(items.length)} hal</Badge> : null}
       />
       {items.length ? (
         <ul className="attention-list">
-          {items.map(({ key, tone, icon: Icon, title, detail, to }) => (
+          {shown.map(({ key, tone, icon: Icon, title, detail, to }) => (
             <li key={key}>
               <Link to={to} className="attention-item">
                 <span className={`attention-icon attention-${tone}`}><Icon size={17} aria-hidden="true" /></span>
@@ -178,7 +185,14 @@ function AttentionCard({ attention, features }) {
             </li>
           ))}
         </ul>
-      ) : (
+      ) : null}
+      {(hidden > 0 || (showAll && items.length > ATTENTION_LIMIT)) && (
+        <button type="button" className="attention-more" aria-expanded={showAll} onClick={() => setShowAll((value) => !value)}>
+          {showAll ? 'Tampilkan lebih sedikit' : `Lihat semua (${formatNumber(items.length)})`}
+          <ChevronDown size={16} aria-hidden="true" className={showAll ? 'is-flipped' : undefined} />
+        </button>
+      )}
+      {items.length ? null : (
         <EmptyState compact tone="green" icon={CircleCheck} title="Semua beres" description="Tidak ada pesanan tertahan, semua pesanan selesai sudah lunas, dan semua produk aktif." />
       )}
     </Card>
@@ -459,13 +473,16 @@ export function DashboardPage() {
             </div>
           )}
 
-          <div className={`dash-grid${range.days === 1 ? ' is-single-day' : ''}`}>
-            <TrendCard data={data} range={range} />
-            <PaymentCard methods={data.paymentMethods} />
-            {range.days > 1 && <PeakHoursCard data={data} />}
-            <PopularCard popular={data.popular} />
-            <RecentCard recent={data.recent} />
-          </div>
+          <TrendCard data={data} range={range} />
+
+          <Disclosure id="dash-detail" title="Detail lainnya" summary="Metode pembayaran, jam ramai, produk populer, transaksi terbaru">
+            <div className={`dash-grid${range.days === 1 ? ' is-single-day' : ''}`}>
+              <PaymentCard methods={data.paymentMethods} />
+              {range.days > 1 && <PeakHoursCard data={data} />}
+              <PopularCard popular={data.popular} />
+              <RecentCard recent={data.recent} />
+            </div>
+          </Disclosure>
         </div>
       )}
     </div>

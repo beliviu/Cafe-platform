@@ -1,5 +1,5 @@
 /*
- * Pengaturan → Pembayaran:
+ * Pengaturan → Pembayaran (baris "qris-kafe" dan "qris-online"):
  * - QRIS kafe (file 12): gambar QRIS statis milik kafe, dikonfirmasi manual oleh staff.
  * - QRIS online (file 09): QRIS dinamis lewat Midtrans.
  * Kunci Midtrans TIDAK diisi di sini — hanya di Secrets Edge Function "payments" (server).
@@ -19,17 +19,8 @@ const QRIS_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 
 const WEBHOOK_URL = `${(import.meta.env.VITE_SUPABASE_URL || 'https://<project>.supabase.co').replace(/\/+$/, '')}/functions/v1/payments?webhook=midtrans`
 
-export function PaymentSettings() {
-  return (
-    <div className="settings-stack">
-      <StaticQrisCard />
-      {/* QRIS otomatis (Midtrans) disembunyikan atas permintaan owner — pembayaran memakai QRIS kafe. */}
-    </div>
-  )
-}
-
 /** QRIS statis milik kafe: diunggah owner, tampil di app & kasir, lunas dikonfirmasi staff. */
-function StaticQrisCard() {
+export function StaticQrisSettings() {
   const { cafe } = useOutletContext()
   const { supabase } = useAuth()
   const { toast } = useToast()
@@ -140,8 +131,8 @@ function StaticQrisCard() {
   )
 }
 
-// eslint-disable-next-line no-unused-vars -- disimpan bila QRIS otomatis diaktifkan lagi
-function GatewaySettings() {
+// Disembunyikan atas permintaan owner (kafe memakai QRIS kafe); tidak dipetakan ke baris Pengaturan.
+export function GatewaySettings() {
   const { cafe, features } = useOutletContext()
   const { supabase } = useAuth()
   const load = useCallback(async () => {

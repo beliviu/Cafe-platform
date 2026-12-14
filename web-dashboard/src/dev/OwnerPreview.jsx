@@ -9,7 +9,8 @@ import { AppShell } from '../components/shell/AppShell.jsx'
 import { PlatformBanner } from '../components/shell/PlatformBanner.jsx'
 import { OWNER_NAVIGATION } from '../config/ownerNavigation.js'
 import { brandOf, useDocumentBranding } from '../lib/branding.js'
-import { createFixtures, createMockSupabase } from './mockSupabase.js'
+import { useAppBackdrop } from '../lib/useAppBackdrop.js'
+import { createFixtures, createMockSupabase, mockBackgroundColumnMissing } from './mockSupabase.js'
 
 const PREFIX = '/preview/owner'
 
@@ -25,6 +26,8 @@ export function OwnerPreview() {
   }))
 
   useDocumentBranding(brandOf(cafe), 'Owner')
+  const features = useMemo(() => ({ operations: true, branding: true, phase3: true, inventory: true, pos: true, finance: true, customer: true, payments: true, security: true, bi: true, attendance: true, appCode: true, background: !mockBackgroundColumnMissing() }), [])
+  useAppBackdrop({ cafe, features, supabase })
 
   return (
     <AuthContext.Provider value={auth}>
@@ -35,7 +38,7 @@ export function OwnerPreview() {
           context={{
             cafe,
             profile,
-            features: { operations: true, branding: true, phase3: true, inventory: true, pos: true, finance: true, customer: true, payments: true, security: true, bi: true, attendance: true },
+            features,
             updateCafe: (patch) => setCafe((current) => ({ ...current, ...patch })),
             updateProfile: (patch) => setProfile((current) => ({ ...current, ...patch })),
           }}

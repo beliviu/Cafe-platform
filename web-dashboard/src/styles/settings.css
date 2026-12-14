@@ -1,0 +1,153 @@
+/*
+ * Pengaturan: kolom bagian + cari (kiri), daftar baris atau form (kanan).
+ * Pola: tiap baris = label · nilai saat ini · ›. Form baru terbuka saat baris dipilih.
+ * Semua warna dari token tema.
+ */
+.settings-shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+
+/* ---------- Kolom bagian ---------- */
+.settings-nav { position: sticky; top: 80px; display: grid; gap: var(--space-4); }
+.settings-nav-links { display: grid; gap: var(--space-1); }
+.settings-nav-link {
+  display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap-target); padding: 0 var(--space-3);
+  color: var(--text-2); border-radius: var(--radius-md); font-size: var(--text-base); font-weight: 600; text-decoration: none;
+  transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+.settings-nav-link svg { flex: 0 0 auto; color: var(--text-3); transition: color var(--dur-1); }
+.settings-nav-link:hover { color: var(--text); background: var(--nav-hover); }
+.settings-nav-link.is-active { color: var(--accent-ink); background: var(--accent-soft); }
+.settings-nav-link.is-active svg { color: var(--accent-ink); }
+.settings-nav-link:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+
+/* ---------- Daftar baris ---------- */
+.settings-section-title, .settings-detail-title {
+  margin: 0 0 var(--space-4); color: var(--text); font: 600 var(--text-lg)/1.25 var(--font-serif); letter-spacing: -.01em;
+}
+.settings-rows {
+  display: grid; margin: 0; padding: 0; overflow: hidden; list-style: none;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg);
+}
+.settings-rows > li + li { border-top: 1px solid var(--line); }
+.settings-row {
+  display: flex; align-items: center; gap: var(--space-4); min-height: 60px; padding: var(--space-3) var(--space-5);
+  color: var(--text); text-decoration: none; transition: background var(--dur-1) var(--ease-out);
+}
+.settings-row:hover { background: var(--nav-hover); }
+.settings-row:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
+.settings-row-label { flex: 1; min-width: 0; font-size: var(--text-base); font-weight: 600; }
+.settings-row-value {
+  max-width: 55%; overflow: hidden; color: var(--text-2); font-size: var(--text-sm); text-align: right;
+  text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.settings-row-chevron { flex: 0 0 auto; color: var(--text-3); transition: transform var(--dur-2) var(--ease-spring), color var(--dur-1); }
+.settings-row:hover .settings-row-chevron { color: var(--text); transform: translateX(3px); }
+
+/* ---------- Form satu baris ---------- */
+.settings-back {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: 0 0 var(--space-2) calc(-1 * var(--space-2)); padding: 0 var(--space-2);
+  color: var(--accent-ink); border-radius: var(--radius-sm); font-size: var(--text-sm); font-weight: 700; text-decoration: none;
+  transition: background var(--dur-1);
+}
+.settings-back:hover { background: var(--accent-soft); }
+.settings-back:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.settings-back.is-root { display: none; }
+.settings-detail { display: grid; gap: var(--space-4); animation: settings-in var(--dur-2) var(--ease-out); }
+.settings-detail > .settings-back { margin-bottom: 0; }
+/* Kartu form sudah berjudul; judul baris cukup untuk pembaca layar */
+.settings-detail-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.settings-nav-chevron { display: none; }
+.settings-detail .settings-card, .settings-detail .ui-card { margin: 0; }
+.settings-main > section, .settings-main > div { animation: settings-in var(--dur-2) var(--ease-out); }
+@keyframes settings-in { from { opacity: 0; transform: translateX(12px); } }
+
+/* ---------- HP/tablet: bagian → baris → form sebagai halaman bertingkat ---------- */
+@media (max-width: 1023.98px) {
+  .settings-shell { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+  .settings-nav { position: static; }
+  .settings-shell:not(.is-index) .settings-nav { display: none; }
+  .settings-shell.is-index:not(.is-searching) .settings-main { display: none; }
+  .settings-shell.is-index.is-searching .settings-nav-links { display: none; }
+  .settings-back.is-root { display: inline-flex; }
+  /* Di dalam bagian/form, judul halaman besar diganti tombol kembali supaya isi langsung terlihat */
+  .page:has(> .settings-shell:not(.is-index)) > .ui-page-header { display: none; }
+  .settings-nav-chevron { display: block; margin-left: auto; }
+  /* Daftar bagian di HP tampil seperti daftar baris */
+  .settings-nav-links { overflow: hidden; gap: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .settings-nav-link { min-height: 60px; padding: 0 var(--space-5); border-radius: 0; }
+  .settings-nav-link + .settings-nav-link { border-top: 1px solid var(--line); }
+  .settings-nav-link.is-active { color: var(--text-2); background: none; }
+  .settings-nav-link.is-active svg { color: var(--text-3); }
+  .settings-row { padding: var(--space-3) var(--space-4); }
+  .settings-row-value { max-width: 45%; }
+}
+
+/* ---------- Latar & glass ---------- */
+.bg-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); gap: var(--space-6); align-items: start; }
+.bg-controls { display: grid; gap: var(--space-5); min-width: 0; }
+.bg-types { justify-self: start; max-width: 100%; }
+.bg-angle { justify-self: start; }
+.bg-angle .ui-segment { min-width: var(--tap-target); justify-content: center; }
+.bg-angle .ui-segment svg { width: 18px; height: 18px; }
+.bg-field { display: grid; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.bg-field > legend, .bg-legend { display: flex; justify-content: space-between; gap: var(--space-3); padding: 0; color: var(--text); font-size: var(--text-sm); font-weight: 700; }
+.bg-legend strong { color: var(--text-2); font-weight: 600; }
+.bg-hint { margin: 0; color: var(--text-2); font-size: var(--text-sm); line-height: 1.5; }
+.bg-error { margin: 0; padding: var(--space-3); color: var(--bad); background: var(--bad-soft); border-radius: var(--radius-md); font-size: var(--text-sm); }
+.bg-local { padding: var(--space-3); background: var(--panel-2); border-radius: var(--radius-md); }
+
+.bg-swatches { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.bg-swatch {
+  position: relative; display: grid; place-items: center; width: var(--tap-target); height: var(--tap-target); padding: 0; overflow: hidden; cursor: pointer;
+  color: var(--on-accent); background: var(--swatch); border: 2px solid transparent; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
+  transition: transform var(--dur-1) var(--ease-out), border-color var(--dur-1);
+}
+.bg-swatch:hover { transform: scale(1.06); }
+.bg-swatch.is-selected { border-color: var(--text); box-shadow: inset 0 0 0 2px var(--panel); }
+.bg-swatch:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.bg-swatch svg { filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--text) 40%, transparent)); }
+.bg-swatch-custom { background: conic-gradient(from 90deg, var(--bad), var(--warn), var(--good), var(--accent), var(--bad)); }
+.bg-swatch-custom input, .bg-color-field input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.bg-pair { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.bg-color-field {
+  position: relative; display: inline-flex; align-items: center; min-height: var(--tap-target); padding: 0 var(--space-4); cursor: pointer;
+  color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: 600;
+}
+.bg-color-field:focus-within { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.bg-upload-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+
+.bg-range { width: 100%; height: var(--tap-target); margin: 0; accent-color: var(--accent); cursor: pointer; }
+.bg-range:disabled { cursor: not-allowed; opacity: .5; }
+
+.bg-glass-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.bg-glass-row > div { display: grid; gap: 2px; }
+.bg-glass-row strong { font-size: var(--text-sm); }
+
+/* Pratinjau: lapisan latar + panel mini, memakai token yang sama dengan aplikasi */
+.bg-preview {
+  position: sticky; top: 80px; display: grid; grid-template-columns: 22% 1fr; aspect-ratio: 4 / 3; overflow: hidden; isolation: isolate;
+  background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--radius-lg);
+}
+.bg-preview-layer {
+  position: absolute; z-index: -1; inset: calc(var(--app-bg-blur, 0px) * -2);
+  background-image: linear-gradient(var(--app-bg-overlay, transparent), var(--app-bg-overlay, transparent)), var(--app-bg-image, var(--page-gradient, none));
+  background-position: center; background-size: cover; filter: blur(calc(var(--app-bg-blur, 0px) * .4));
+}
+.bg-preview-side { margin: 8px; background: var(--sidebar); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.bg-preview-body { display: grid; align-content: start; gap: 8px; padding: 14px 12px 12px 4px; min-width: 0; }
+.bg-preview-card { display: grid; gap: 2px; min-width: 0; padding: 10px 12px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.bg-preview-card span { color: var(--text-2); font-size: var(--text-xs); }
+.bg-preview-card strong { font: 600 var(--text-md)/1.2 var(--font-serif); }
+.bg-preview-card small { color: var(--text-3); font-size: var(--text-xs); }
+.bg-preview.is-glass .bg-preview-card { background: color-mix(in srgb, var(--panel) 70%, transparent); border-color: color-mix(in srgb, var(--text) 12%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.25); backdrop-filter: blur(14px) saturate(1.25); }
+.bg-preview.is-glass .bg-preview-side { background: color-mix(in srgb, var(--sidebar) 62%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+
+@media (max-width: 1279.98px) {
+  .bg-layout { grid-template-columns: minmax(0, 1fr); }
+  .bg-preview { position: relative; top: 0; order: -1; max-width: 420px; width: 100%; }
+  .bg-types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); justify-self: stretch; }
+  .bg-types .ui-segment { justify-content: center; padding-inline: 4px; }
+}
+@media (max-width: 420px) {
+  .bg-types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -1,51 +1,49 @@
 /*
- * Tab Pengaturan: Umum, Operasional, Pajak & biaya, Struk.
- * (Meja ada di TablesSettings.jsx.)
+ * Form Pengaturan per baris (dipetakan di SettingsDetail.jsx): info kafe, jam buka, metode bayar, jenis pesanan,
+ * pajak, service charge, diskon kasir, pembulatan, struk, profil.
+ * (Meja: TablesSettings.jsx. Absensi staff pindah ke Tim → Kehadiran.)
  */
 import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
-import { useAuth } from '../../auth/useAuth.js'
-import { BrandingSection } from '../../components/settings/BrandingSection.jsx'
 import {
   CafeInfoSection, OpeningHoursSection, PaymentMethodsSection, ProfileSection,
 } from '../../components/settings/CafeSections.jsx'
-import { DailybrewContactCard } from '../../components/settings/DailybrewContactCard.jsx'
-import { ResetTransactionsCard } from '../../components/settings/ResetTransactionsCard.jsx'
 import { SectionFooter } from '../../components/settings/SettingsShared.jsx'
 import {
-  Button, Card, CardHeader, EmptyState, ErrorState, RupiahInput, SegmentedControl, SkeletonRows, Switch, TextField, useToast,
+  Button, Card, CardHeader, EmptyState, ErrorState, RupiahInput, SegmentedControl, SkeletonRows, Switch, TextField,
 } from '../../components/ui/index.js'
-import { ORDER_TYPE_LABELS, saveCafeSettings } from '../../lib/cafeSettings.js'
+import { ORDER_TYPE_LABELS } from '../../lib/cafeSettings.js'
 import { PHASE3_REQUIRED } from '../../lib/db.js'
 import { formatNumber, formatRupiah } from '../../lib/format.js'
 import { computeCharges } from '../../lib/pricing.js'
 import { brandOf } from '../../lib/branding.js'
+import { useSettingsForm } from '../../lib/settingsForm.js'
 
-/* ---------- Umum ---------- */
+/* ---------- Kafe saya & Akun ---------- */
 
-export function GeneralSettings() {
-  const { cafe, profile, features, updateCafe, updateProfile, readOnly } = useOutletContext()
-  return (
-    <div className="settings-stack">
-      <BrandingSection
-        key={`brand-${cafe.app_name}-${cafe.logo_url}-${cafe.tagline}-${cafe.brand_color}-${cafe.brand_color_2}`}
-        cafe={cafe}
-        features={features}
-        onSaved={updateCafe}
-      />
-      <div className="settings-grid">
-        <CafeInfoSection key={`info-${cafe.name}-${cafe.address}-${cafe.phone}-${cafe.description}`} cafe={cafe} features={features} onSaved={updateCafe} />
-        <ProfileSection key={`profile-${profile.full_name}-${profile.phone}`} profile={profile} onSaved={updateProfile} />
-        <DailybrewContactCard cafe={cafe} />
-      </div>
-      <ResetTransactionsCard cafe={cafe} readOnly={readOnly} />
-    </div>
-  )
+export function CafeInfoSettings() {
+  const { cafe, features, updateCafe } = useOutletContext()
+  return <CafeInfoSection key={`info-${cafe.name}-${cafe.address}-${cafe.phone}-${cafe.description}`} cafe={cafe} features={features} onSaved={updateCafe} />
+}
+
+export function OpeningHoursSettings() {
+  const { cafe, features, updateCafe } = useOutletContext()
+  return <OpeningHoursSection key={`hours-${JSON.stringify(cafe.opening_hours)}`} cafe={cafe} features={features} onSaved={updateCafe} />
+}
+
+export function PaymentMethodsSettings() {
+  const { cafe, features, updateCafe } = useOutletContext()
+  return <PaymentMethodsSection key={`pay-${cafe.accepted_payment_methods}`} cafe={cafe} features={features} onSaved={updateCafe} />
+}
+
+export function ProfileSettings() {
+  const { profile, updateProfile } = useOutletContext()
+  return <ProfileSection key={`profile-${profile.full_name}-${profile.phone}`} profile={profile} onSaved={updateProfile} />
 }
 
 /* ---------- Bagian yang butuh cafe_settings ---------- */
 
-function SettingsGate({ title, children }) {
+export function SettingsGate({ title, children }) {
   const { features, settingsState } = useOutletContext()
   if (!features?.phase3) {
     return <Card className="settings-card"><CardHeader title={title} /><EmptyState compact title="Belum tersedia" description={PHASE3_REQUIRED} /></Card>
@@ -55,31 +53,7 @@ function SettingsGate({ title, children }) {
   return children(settingsState.settings, settingsState.replace)
 }
 
-/** Form kecil berbasis cafe_settings: simpan sebagian kolom, deteksi perubahan. */
-function useSettingsForm(settings, keys, onSaved) {
-  const { supabase } = useAuth()
-  const { toast } = useToast()
-  const initial = Object.fromEntries(keys.map((key) => [key, settings[key]]))
-  const [form, setForm] = useState(initial)
-  const [saving, setSaving] = useState(false)
-  const dirty = keys.some((key) => JSON.stringify(form[key]) !== JSON.stringify(initial[key]))
-
-  async function save(values, successTitle) {
-    setSaving(true)
-    try {
-      const saved = await saveCafeSettings(supabase, settings.cafe_id, values)
-      onSaved(saved)
-      toast({ tone: 'success', title: successTitle })
-    } catch (caught) {
-      toast({ tone: 'error', title: 'Pengaturan gagal disimpan', description: caught.message })
-    }
-    setSaving(false)
-  }
-
-  return { form, setForm, dirty, saving, save, reset: () => setForm(initial) }
-}
-
-/* ---------- Operasional ---------- */
+/* ---------- Jenis pesanan ---------- */
 
 function OrderTypesSection({ settings, onSaved }) {
   const { form, setForm, dirty, saving, save, reset } = useSettingsForm(settings, ['order_types'], onSaved)
@@ -125,58 +99,28 @@ function OrderTypesSection({ settings, onSaved }) {
   )
 }
 
-function AttendanceGraceSection({ settings, onSaved }) {
-  const { form, setForm, dirty, saving, save, reset } = useSettingsForm(settings, ['attendance_grace_minutes'], onSaved)
-  const [error, setError] = useState('')
-
-  function handleSubmit(event) {
-    event.preventDefault()
-    const value = Number(form.attendance_grace_minutes)
-    if (form.attendance_grace_minutes === '' || !Number.isInteger(value) || value < 0 || value > 60) {
-      setError('Isi 0–60 menit.')
-      return
-    }
-    save({ attendance_grace_minutes: value }, 'Toleransi telat disimpan')
-  }
-
+export function OrderTypesSettings() {
   return (
-    <Card as="form" onSubmit={handleSubmit} noValidate className="settings-card">
-      <CardHeader title="Absensi staff" description="Staff dianggap tepat waktu bila absen masuk paling lambat sekian menit setelah shift mulai." />
-      <TextField label="Toleransi telat" type="number" inputMode="numeric" min={0} max={60} suffix="menit" error={error}
-        value={form.attendance_grace_minutes} onChange={(event) => { setForm({ attendance_grace_minutes: event.target.value }); setError('') }} />
-      <SectionFooter dirty={dirty} saving={saving} onReset={reset}>
-        <Button type="submit" loading={saving} disabled={!dirty}>Simpan</Button>
-      </SectionFooter>
-    </Card>
+    <SettingsGate title="Jenis pesanan">
+      {(settings, replace) => <OrderTypesSection key={settings.updated_at} settings={settings} onSaved={replace} />}
+    </SettingsGate>
   )
 }
 
-export function OperationsSettings() {
-  const { cafe, features, updateCafe } = useOutletContext()
-  return (
-    <div className="settings-grid">
-      <OpeningHoursSection key={`hours-${JSON.stringify(cafe.opening_hours)}`} cafe={cafe} features={features} onSaved={updateCafe} />
-      <div className="settings-column">
-        <PaymentMethodsSection key={`pay-${cafe.accepted_payment_methods}`} cafe={cafe} features={features} onSaved={updateCafe} />
-        <SettingsGate title="Jenis pesanan">
-          {(settings, replace) => <OrderTypesSection key={settings.updated_at} settings={settings} onSaved={replace} />}
-        </SettingsGate>
-        {features?.attendance && (
-          <SettingsGate title="Absensi staff">
-            {(settings, replace) => <AttendanceGraceSection key={settings.updated_at} settings={settings} onSaved={replace} />}
-          </SettingsGate>
-        )}
-      </div>
-    </div>
-  )
+/* ---------- Pajak, service charge, diskon kasir, pembulatan ---------- */
+
+const CHARGE_PARTS = {
+  tax: ['tax_enabled', 'tax_name', 'tax_rate', 'tax_inclusive'],
+  service: ['service_charge_enabled', 'service_charge_rate', 'service_charge_taxable'],
+  discount: ['staff_max_discount_pct'],
+  rounding: ['rounding_unit'],
 }
-
-/* ---------- Pajak & biaya ---------- */
-
-const CHARGE_KEYS = [
-  'tax_enabled', 'tax_name', 'tax_rate', 'tax_inclusive',
-  'service_charge_enabled', 'service_charge_rate', 'service_charge_taxable', 'rounding_unit',
-]
+const CHARGE_SAVED = {
+  tax: 'Pajak disimpan',
+  service: 'Service charge disimpan',
+  discount: 'Batas diskon disimpan',
+  rounding: 'Pembulatan disimpan',
+}
 const ROUNDING_OPTIONS = [
   { value: 0, label: 'Tanpa' },
   { value: 100, label: 'Rp 100' },
@@ -189,126 +133,159 @@ function percentError(value) {
   return value === '' || !Number.isFinite(number) || number < 0 || number > 100 ? 'Isi 0–100.' : ''
 }
 
-function ChargesForm({ settings, onSaved }) {
-  // Batas diskon staff ada setelah file 06; sebelum itu tidak ikut disimpan
-  const hasDiscount = 'staff_max_discount_pct' in settings
-  const { form, setForm, dirty, saving, save, reset } = useSettingsForm(settings, hasDiscount ? [...CHARGE_KEYS, 'staff_max_discount_pct'] : CHARGE_KEYS, onSaved)
+/** Satu bagian dari biaya (`part`): tiap baris Pengaturan menyimpan kolomnya sendiri; contoh hitung memakai nilai terkini. */
+function ChargesForm({ settings, onSaved, part }) {
+  const keys = CHARGE_PARTS[part]
+  const { form, setForm, dirty, saving, save, reset } = useSettingsForm(settings, keys, onSaved)
   const [sample, setSample] = useState(100000)
   const [errors, setErrors] = useState({})
   const set = (key) => (value) => {
     setForm((current) => ({ ...current, [key]: value }))
     setErrors((current) => ({ ...current, [key]: '' }))
   }
-  const preview = computeCharges(sample, { ...form, tax_rate: Number(form.tax_rate) || 0, service_charge_rate: Number(form.service_charge_rate) || 0 })
+  const merged = { ...settings, ...form }
+  const preview = computeCharges(sample, { ...merged, tax_rate: Number(merged.tax_rate) || 0, service_charge_rate: Number(merged.service_charge_rate) || 0 })
 
   function handleSubmit(event) {
     event.preventDefault()
-    const nextErrors = {
-      tax_rate: form.tax_enabled ? percentError(form.tax_rate) : '',
-      service_charge_rate: form.service_charge_enabled ? percentError(form.service_charge_rate) : '',
-      tax_name: form.tax_enabled && !String(form.tax_name).trim() ? 'Nama pajak wajib diisi.' : '',
-      staff_max_discount_pct: hasDiscount ? percentError(form.staff_max_discount_pct) : '',
+    const nextErrors = {}
+    const values = { ...form }
+    if (part === 'tax') {
+      nextErrors.tax_rate = form.tax_enabled ? percentError(form.tax_rate) : ''
+      nextErrors.tax_name = form.tax_enabled && !String(form.tax_name).trim() ? 'Nama pajak wajib diisi.' : ''
+      if (!Object.values(nextErrors).some(Boolean)) {
+        values.tax_name = String(form.tax_name).trim()
+        values.tax_rate = Number(form.tax_rate)
+      }
+    }
+    if (part === 'service') {
+      nextErrors.service_charge_rate = form.service_charge_enabled ? percentError(form.service_charge_rate) : ''
+      if (!nextErrors.service_charge_rate) values.service_charge_rate = Number(form.service_charge_rate)
+    }
+    if (part === 'discount') {
+      nextErrors.staff_max_discount_pct = percentError(form.staff_max_discount_pct)
+      if (!nextErrors.staff_max_discount_pct) values.staff_max_discount_pct = Number(form.staff_max_discount_pct)
     }
     setErrors(nextErrors)
     if (Object.values(nextErrors).some(Boolean)) return
-    save({
-      ...form,
-      tax_name: String(form.tax_name).trim(),
-      tax_rate: Number(form.tax_rate),
-      service_charge_rate: Number(form.service_charge_rate),
-      ...(hasDiscount ? { staff_max_discount_pct: Number(form.staff_max_discount_pct) } : {}),
-    }, 'Pajak & biaya disimpan')
+    save(values, CHARGE_SAVED[part])
   }
 
+  const footer = (label) => (
+    <SectionFooter dirty={dirty} saving={saving} onReset={reset}>
+      <Button type="submit" loading={saving} disabled={!dirty}>{label}</Button>
+    </SectionFooter>
+  )
+
   return (
-    <form className="charges-layout" onSubmit={handleSubmit} noValidate>
+    <form className={part === 'discount' ? undefined : 'charges-layout'} onSubmit={handleSubmit} noValidate>
       <div className="settings-column">
-        <Card className="settings-card">
-          <CardHeader
-            title="Pajak"
-            description="Mis. PB1 restoran 10%. Matikan bila kafe belum memungut pajak."
-            actions={<Switch checked={form.tax_enabled} onChange={set('tax_enabled')} label="Pungut pajak" onLabel="Aktif" offLabel="Nonaktif" />}
-          />
-          <div className={`settings-fields${form.tax_enabled ? '' : ' is-muted'}`}>
-            <TextField label="Nama pajak" value={form.tax_name} onChange={(event) => set('tax_name')(event.target.value)} maxLength={20} disabled={!form.tax_enabled} error={errors.tax_name} />
-            <TextField label="Tarif" value={form.tax_rate} onChange={(event) => set('tax_rate')(event.target.value)} inputMode="decimal" suffix="%" disabled={!form.tax_enabled} error={errors.tax_rate} />
-            <div className="settings-span">
-              <span className="ui-field-label">Cara hitung</span>
-              <SegmentedControl
-                label="Cara hitung pajak"
-                value={form.tax_inclusive ? 'in' : 'ex'}
-                onChange={(value) => set('tax_inclusive')(value === 'in')}
-                options={[{ value: 'ex', label: 'Ditambahkan ke total' }, { value: 'in', label: 'Sudah termasuk harga menu' }]}
-              />
+        {part === 'tax' && (
+          <Card className="settings-card">
+            <CardHeader
+              title="Pajak"
+              description="Mis. PB1 restoran 10%. Matikan bila kafe belum memungut pajak."
+              actions={<Switch checked={form.tax_enabled} onChange={set('tax_enabled')} label="Pungut pajak" onLabel="Aktif" offLabel="Nonaktif" />}
+            />
+            <div className={`settings-fields${form.tax_enabled ? '' : ' is-muted'}`}>
+              <TextField label="Nama pajak" value={form.tax_name} onChange={(event) => set('tax_name')(event.target.value)} maxLength={20} disabled={!form.tax_enabled} error={errors.tax_name} />
+              <TextField label="Tarif" value={form.tax_rate} onChange={(event) => set('tax_rate')(event.target.value)} inputMode="decimal" suffix="%" disabled={!form.tax_enabled} error={errors.tax_rate} />
+              <div className="settings-span">
+                <span className="ui-field-label">Cara hitung</span>
+                <SegmentedControl
+                  label="Cara hitung pajak"
+                  value={form.tax_inclusive ? 'in' : 'ex'}
+                  onChange={(value) => set('tax_inclusive')(value === 'in')}
+                  options={[{ value: 'ex', label: 'Ditambahkan ke total' }, { value: 'in', label: 'Sudah termasuk harga menu' }]}
+                />
+              </div>
             </div>
-          </div>
-        </Card>
+            {footer('Simpan pajak')}
+          </Card>
+        )}
 
-        <Card className="settings-card">
-          <CardHeader
-            title="Service charge"
-            description="Biaya layanan dari subtotal pesanan."
-            actions={<Switch checked={form.service_charge_enabled} onChange={set('service_charge_enabled')} label="Pungut service charge" onLabel="Aktif" offLabel="Nonaktif" />}
-          />
-          <div className={`settings-fields${form.service_charge_enabled ? '' : ' is-muted'}`}>
-            <TextField label="Tarif" value={form.service_charge_rate} onChange={(event) => set('service_charge_rate')(event.target.value)} inputMode="decimal" suffix="%" disabled={!form.service_charge_enabled} error={errors.service_charge_rate} />
-            <label className="settings-check">
-              <input type="checkbox" checked={form.service_charge_taxable} disabled={!form.service_charge_enabled} onChange={(event) => set('service_charge_taxable')(event.target.checked)} />
-              <span>Service charge ikut dikenai pajak</span>
-            </label>
-          </div>
-        </Card>
+        {part === 'service' && (
+          <Card className="settings-card">
+            <CardHeader
+              title="Service charge"
+              description="Biaya layanan dari subtotal pesanan."
+              actions={<Switch checked={form.service_charge_enabled} onChange={set('service_charge_enabled')} label="Pungut service charge" onLabel="Aktif" offLabel="Nonaktif" />}
+            />
+            <div className={`settings-fields${form.service_charge_enabled ? '' : ' is-muted'}`}>
+              <TextField label="Tarif" value={form.service_charge_rate} onChange={(event) => set('service_charge_rate')(event.target.value)} inputMode="decimal" suffix="%" disabled={!form.service_charge_enabled} error={errors.service_charge_rate} />
+              <label className="settings-check">
+                <input type="checkbox" checked={form.service_charge_taxable} disabled={!form.service_charge_enabled} onChange={(event) => set('service_charge_taxable')(event.target.checked)} />
+                <span>Service charge ikut dikenai pajak</span>
+              </label>
+            </div>
+            {footer('Simpan service charge')}
+          </Card>
+        )}
 
-        {hasDiscount && (
+        {part === 'discount' && (
           <Card className="settings-card">
             <CardHeader title="Diskon di kasir" description="Owner bebas memberi diskon. Staff hanya sampai batas ini, dan wajib menulis alasan." />
             <div className="settings-fields">
               <TextField label="Batas diskon staff" value={form.staff_max_discount_pct} onChange={(event) => set('staff_max_discount_pct')(event.target.value)}
                 inputMode="decimal" suffix="%" error={errors.staff_max_discount_pct} hint="0 = staff tidak bisa memberi diskon" />
             </div>
+            {footer('Simpan batas diskon')}
           </Card>
         )}
 
-        <Card className="settings-card">
-          <CardHeader title="Pembulatan total" description="Total akhir dibulatkan ke kelipatan terdekat." />
-          <SegmentedControl label="Pembulatan" value={Number(form.rounding_unit)} onChange={set('rounding_unit')} options={ROUNDING_OPTIONS} />
-          <SectionFooter dirty={dirty} saving={saving} onReset={reset}>
-            <Button type="submit" loading={saving} disabled={!dirty}>Simpan pajak & biaya</Button>
-          </SectionFooter>
-        </Card>
+        {part === 'rounding' && (
+          <Card className="settings-card">
+            <CardHeader title="Pembulatan total" description="Total akhir dibulatkan ke kelipatan terdekat." />
+            <SegmentedControl label="Pembulatan" value={Number(form.rounding_unit)} onChange={set('rounding_unit')} options={ROUNDING_OPTIONS} />
+            {footer('Simpan pembulatan')}
+          </Card>
+        )}
       </div>
 
-      <aside className="charges-preview" aria-label="Contoh perhitungan">
-        <span className="charges-preview-label">Contoh perhitungan</span>
-        <RupiahInput label="Subtotal pesanan" value={sample} onChange={(value) => setSample(value ?? 0)} />
-        <dl className="charges-lines">
-          <div><dt>Subtotal</dt><dd className="tabular">{formatRupiah(preview.subtotal)}</dd></div>
-          {preview.serviceRate > 0 && <div><dt>Service {preview.serviceRate}%</dt><dd className="tabular">{formatRupiah(preview.service)}</dd></div>}
-          {preview.taxRate > 0 && (
-            <div>
-              <dt>{form.tax_name || 'Pajak'} {preview.taxRate}%{preview.taxInclusive ? ' (termasuk)' : ''}</dt>
-              <dd className="tabular">{preview.taxInclusive ? `(${formatRupiah(preview.tax)})` : formatRupiah(preview.tax)}</dd>
-            </div>
-          )}
-          {preview.rounding !== 0 && <div><dt>Pembulatan</dt><dd className="tabular">{formatRupiah(preview.rounding)}</dd></div>}
-          <div className="charges-total"><dt>Total dibayar</dt><dd className="tabular">{formatRupiah(preview.total)}</dd></div>
-        </dl>
-        <p className="charges-note">
-          Berlaku untuk pesanan baru dari kasir dan aplikasi. Pesanan yang sudah ada tidak berubah.
-          Total final selalu dihitung ulang oleh database.
-        </p>
-      </aside>
+      {part !== 'discount' && (
+        <aside className="charges-preview" aria-label="Contoh perhitungan">
+          <span className="charges-preview-label">Contoh perhitungan</span>
+          <RupiahInput label="Subtotal pesanan" value={sample} onChange={(value) => setSample(value ?? 0)} />
+          <dl className="charges-lines">
+            <div><dt>Subtotal</dt><dd className="tabular">{formatRupiah(preview.subtotal)}</dd></div>
+            {preview.serviceRate > 0 && <div><dt>Service {preview.serviceRate}%</dt><dd className="tabular">{formatRupiah(preview.service)}</dd></div>}
+            {preview.taxRate > 0 && (
+              <div>
+                <dt>{merged.tax_name || 'Pajak'} {preview.taxRate}%{preview.taxInclusive ? ' (termasuk)' : ''}</dt>
+                <dd className="tabular">{preview.taxInclusive ? `(${formatRupiah(preview.tax)})` : formatRupiah(preview.tax)}</dd>
+              </div>
+            )}
+            {preview.rounding !== 0 && <div><dt>Pembulatan</dt><dd className="tabular">{formatRupiah(preview.rounding)}</dd></div>}
+            <div className="charges-total"><dt>Total dibayar</dt><dd className="tabular">{formatRupiah(preview.total)}</dd></div>
+          </dl>
+          <p className="charges-note">
+            Berlaku untuk pesanan baru dari kasir dan aplikasi. Pesanan yang sudah ada tidak berubah.
+            Total final selalu dihitung ulang oleh database.
+          </p>
+        </aside>
+      )}
     </form>
   )
 }
 
-export function ChargesSettings() {
+function ChargesPart({ part, title }) {
   return (
-    <SettingsGate title="Pajak & biaya">
-      {(settings, replace) => <ChargesForm key={settings.updated_at} settings={settings} onSaved={replace} />}
+    <SettingsGate title={title}>
+      {(settings, replace) => {
+        // Batas diskon staff ada setelah file 06; sebelum itu kolomnya tidak ada.
+        if (part === 'discount' && !('staff_max_discount_pct' in settings)) {
+          return <Card className="settings-card"><CardHeader title={title} /><EmptyState compact title="Belum tersedia" description="Batas diskon staff aktif setelah file 06 dijalankan." /></Card>
+        }
+        return <ChargesForm key={settings.updated_at} settings={settings} onSaved={replace} part={part} />
+      }}
     </SettingsGate>
   )
 }
+
+export const TaxSettings = () => <ChargesPart part="tax" title="Pajak" />
+export const ServiceChargeSettings = () => <ChargesPart part="service" title="Service charge" />
+export const DiscountSettings = () => <ChargesPart part="discount" title="Diskon kasir" />
+export const RoundingSettings = () => <ChargesPart part="rounding" title="Pembulatan" />
 
 /* ---------- Struk ---------- */
 
