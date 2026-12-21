@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
-import { Ban, CheckCircle2, ChevronRight, CircleDollarSign, History, Wallet } from 'lucide-react'
+import { Ban, CheckCircle2, ChevronRight, CircleDollarSign, History, Printer, Wallet } from 'lucide-react'
 import { useAuth } from '../auth/useAuth.js'
 import { OrderDetailDrawer } from '../components/orders/OrderDetailDrawer.jsx'
 import {
@@ -11,6 +11,7 @@ import { resolveRange } from '../lib/dateRange.js'
 import { customerLabel, fetchAllRows, fetchCustomerNames, friendlyError, orderColumns } from '../lib/db.js'
 import { formatDateShort, formatNumber, formatQueueNumber, formatRupiah, formatTime } from '../lib/format.js'
 import { printOrderLabel } from '../lib/printLabel.js'
+import { printOrderReceipt } from '../lib/printOrder.js'
 import { paymentMethodLabel } from '../lib/status.js'
 
 const PAGE_SIZE = 30
@@ -97,6 +98,11 @@ export function StaffHistoryPage() {
   const safePage = Math.min(page, pageCount)
   const rows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
   const detail = orders.find((order) => order.id === detailId)
+  async function handlePrintReceipt(target) {
+    const result = await printOrderReceipt({ supabase, cafe, features, order: target })
+    if (!result.ok) toast({ tone: 'error', title: 'Struk gagal dicetak', description: result.error })
+    else if (result.warning) toast({ tone: 'info', title: 'Struk dicetak', description: result.warning })
+  }
   const withReset = (setter) => (value) => { setter(value); setPage(1) }
 
   return (
@@ -161,6 +167,8 @@ export function StaffHistoryPage() {
                     </td>
                     <td className="num-col tabular"><strong>{formatRupiah(order.total_amount)}</strong></td>
                     <td className="actions-col">
+                      <IconButton icon={Printer} size="sm" tooltip={false} label={`Cetak struk ${formatQueueNumber(order)}`}
+                        onClick={(event) => { event.stopPropagation(); handlePrintReceipt(order) }} />
                       <IconButton icon={ChevronRight} size="sm" tooltip={false} label={`Detail ${formatQueueNumber(order)}`}
                         onClick={(event) => { event.stopPropagation(); setDetailId(order.id) }} />
                     </td>

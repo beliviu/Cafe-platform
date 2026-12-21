@@ -22,6 +22,7 @@ import { customerLabel, fetchCustomerNames, fetchOrderItems, friendlyError, orde
 import { formatNumber, formatQueueNumber, formatRupiah, jakartaDateKey, startOfJakartaDay } from '../lib/format.js'
 import { advanceOrderTo } from '../lib/orderActions.js'
 import { printOrderLabel } from '../lib/printLabel.js'
+import { printOrderReceipt } from '../lib/printOrder.js'
 import { BOARD_COLUMNS, boardColumnOf, primaryAction } from '../lib/staffBoard.js'
 import { loadStaffPrefs, saveStaffPrefs } from '../lib/staffPrefs.js'
 import { ACTIVE_ORDER_STATUSES, orderStatusMeta, paymentMethodLabel } from '../lib/status.js'
@@ -218,6 +219,12 @@ export function StaffBoardPage() {
     }
   }, [orders])
 
+  async function handlePrintReceipt(target) {
+    const result = await printOrderReceipt({ supabase, cafe, features, order: target })
+    if (!result.ok) toast({ tone: 'error', title: 'Struk gagal dicetak', description: result.error })
+    else if (result.warning) toast({ tone: 'info', title: 'Struk dicetak', description: result.warning })
+  }
+
   function patchOrder(id, changes) {
     setOrders((current) => current.map((order) => (order.id === id ? { ...order, ...changes } : order)))
   }
@@ -384,6 +391,7 @@ export function StaffBoardPage() {
                         onPay={(target) => setDialog({ type: 'pay', order: target })}
                         onCancel={(target) => setDialog({ type: 'cancel', order: target })}
                         onOpen={(target) => setDetailId(target.id)}
+                        onPrintReceipt={handlePrintReceipt}
                       />
                     ))
                   ) : (

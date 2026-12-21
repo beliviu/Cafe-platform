@@ -155,21 +155,19 @@ export function OrderDetailDrawer({ order, cafe, features, onClose, onChanged, a
             <PaymentBadge status={order.payment_status} method={order.payment_method} showMethod={order.payment_status === 'paid'} />
           </div>
         )}
-        footer={(canPay || canCancel || canRefund || actions || onPrint || features?.pos) ? (
+        footer={(
           <>
             {onPrint && (
               <Button variant="ghost" icon={Printer} className="order-drawer-print" disabled={state.loading}
                 onClick={() => onPrint({ ...order, items: state.items })}>Label</Button>
             )}
-            {features?.pos && (
-              <Button variant="ghost" icon={ReceiptText} className={onPrint ? '' : 'order-drawer-print'} disabled={state.loading} onClick={handlePrintReceipt}>Struk</Button>
-            )}
+            <Button variant="ghost" icon={ReceiptText} className={onPrint ? '' : 'order-drawer-print'} disabled={state.loading} onClick={handlePrintReceipt}>Struk</Button>
             {canRefund && can('refund.request') && <Button variant="ghost" icon={RotateCcw} onClick={() => setDialog('refund')}>{isOwner ? 'Refund' : 'Ajukan refund'}</Button>}
             {canCancel && can('order.cancel') && <Button variant="danger-soft" icon={Ban} onClick={() => setDialog('cancel')}>Batalkan</Button>}
             {canPay && <Button variant={actions ? 'secondary' : 'primary'} icon={CircleDollarSign} onClick={() => setDialog('pay')}>Tandai lunas</Button>}
             {actions}
           </>
-        ) : null}
+        )}
       >
         {state.loading ? (
           <SkeletonText lines={6} />

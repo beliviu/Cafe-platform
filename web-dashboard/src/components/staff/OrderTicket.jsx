@@ -1,5 +1,5 @@
 import { forwardRef } from 'react'
-import { Ban, CalendarClock, Check, MessageSquareText, Timer, Wallet } from 'lucide-react'
+import { Ban, CalendarClock, Check, MessageSquareText, Printer, Timer, Wallet } from 'lucide-react'
 import { Button, IconButton, OrderStatusBadge, PaymentBadge } from '../ui/index.js'
 import { customerLabel } from '../../lib/db.js'
 import { formatDateShort, formatQueueNumber, formatRupiah, formatTime, jakartaDateKey, minutesSince } from '../../lib/format.js'
@@ -18,7 +18,7 @@ function waitLabel(minutes) {
 
 /** Kartu pesanan di papan staff — dibaca dari jauh, satu aksi utama. */
 export const OrderTicket = forwardRef(function OrderTicket({
-  order, shortcut, now, prefs, features, selected, isNew, busy, leaving, onSelect, onPrimary, onPay, onCancel, onOpen,
+  order, shortcut, now, prefs, features, selected, isNew, busy, leaving, onSelect, onPrimary, onPay, onCancel, onOpen, onPrintReceipt,
 }, ref) {
   const minutes = minutesSince(order.created_at, now)
   const tone = waitTone(minutes, prefs)
@@ -90,6 +90,7 @@ export const OrderTicket = forwardRef(function OrderTicket({
           </Button>
         )}
         {canPay && <Button variant="secondary" icon={Wallet} onClick={() => onPay(order)} disabled={busy} className="ticket-paybtn">Lunas</Button>}
+        {onPrintReceipt && <IconButton icon={Printer} label={`Cetak struk ${queue}`} onClick={() => onPrintReceipt(order)} disabled={busy} />}
         {canCancel && <IconButton icon={Ban} variant="danger" label={`Batalkan ${queue}`} onClick={() => onCancel(order)} disabled={busy} />}
       </footer>
     </article>
