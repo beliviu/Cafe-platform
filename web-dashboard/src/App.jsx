@@ -5,6 +5,7 @@ import { useAuth } from './auth/useAuth.js'
 import { OwnerLayout } from './components/OwnerLayout.jsx'
 import { LoadingScreen } from './components/LoadingScreen.jsx'
 import { RouteErrorBoundary } from './components/RouteErrorBoundary.jsx'
+import { ThermalPrintToaster } from './components/ThermalPrintToaster.jsx'
 import { ToastProvider } from './components/ui/index.js'
 
 const DesignSystemPage = import.meta.env.DEV
@@ -227,6 +228,7 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <ToastProvider>
+          <ThermalPrintToaster />
           <RouteErrorBoundary>
             <AppRoutes />
           </RouteErrorBoundary>

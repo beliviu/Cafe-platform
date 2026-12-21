@@ -141,3 +141,11 @@
   .activity-time { grid-column: 2; }
 }
 .settings-span > .ui-field-label { display: block; margin-bottom: 8px; }
+
+/* Printer thermal (Pengaturan → Struk) */
+.thermal-card { margin-top: var(--space-4, 16px); }
+.thermal-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.thermal-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--text-sm); font-weight: 550; color: var(--text-primary); }
+.thermal-help { font-size: var(--text-sm); color: var(--text-secondary); }
+.thermal-help summary { cursor: pointer; font-weight: 600; color: var(--text-primary); }
+.thermal-help ul { margin: 8px 0; padding-left: 18px; display: grid; gap: 6px; }

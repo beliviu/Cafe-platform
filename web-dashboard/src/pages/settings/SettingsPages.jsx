@@ -9,6 +9,7 @@ import {
   CafeInfoSection, OpeningHoursSection, PaymentMethodsSection, ProfileSection,
 } from '../../components/settings/CafeSections.jsx'
 import { SectionFooter } from '../../components/settings/SettingsShared.jsx'
+import { ThermalPrinterCard } from '../../components/settings/ThermalPrinterCard.jsx'
 import {
   Button, Card, CardHeader, EmptyState, ErrorState, RupiahInput, SegmentedControl, SkeletonRows, Switch, TextField,
 } from '../../components/ui/index.js'
@@ -378,7 +379,12 @@ function ReceiptForm({ settings, onSaved }) {
 export function ReceiptSettings() {
   return (
     <SettingsGate title="Struk">
-      {(settings, replace) => <ReceiptForm key={settings.updated_at} settings={settings} onSaved={replace} />}
+      {(settings, replace) => (
+        <>
+          <ReceiptForm key={settings.updated_at} settings={settings} onSaved={replace} />
+          <ThermalPrinterCard paperMm={Number(settings.receipt_paper_mm) === 80 ? 80 : 58} />
+        </>
+      )}
     </SettingsGate>
   )
 }
