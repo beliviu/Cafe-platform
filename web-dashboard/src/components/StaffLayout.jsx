@@ -3,6 +3,7 @@ import { Navigate, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth.js'
 import { LoadingScreen } from './LoadingScreen.jsx'
 import { AccessState } from './shell/AccessState.jsx'
+import { KitchenAutoPrinter } from './staff/KitchenAutoPrinter.jsx'
 import { AppShell } from './shell/AppShell.jsx'
 import { PlatformBanner } from './shell/PlatformBanner.jsx'
 import { staffNavigation } from '../config/staffNavigation.js'
@@ -129,6 +130,7 @@ export function StaffLayout() {
       )}
     >
       <Outlet context={{ ...staffData, setPendingCount }} />
+      <KitchenAutoPrinter supabase={supabase} cafe={staffData.cafe} features={staffData.features} />
     </AppShell>
   )
 }

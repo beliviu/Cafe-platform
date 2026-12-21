@@ -1,7 +1,7 @@
 /* Preferensi papan staff (per perangkat, disimpan di browser). */
 const KEY = 'dailybrew.staff.prefs'
 
-export const DEFAULT_STAFF_PREFS = { warnMinutes: 5, lateMinutes: 10, sound: true }
+export const DEFAULT_STAFF_PREFS = { warnMinutes: 5, lateMinutes: 10, sound: true, autoKitchen: true }
 
 export function loadStaffPrefs() {
   try {
@@ -10,6 +10,7 @@ export function loadStaffPrefs() {
     prefs.warnMinutes = Math.min(60, Math.max(1, Number(prefs.warnMinutes) || DEFAULT_STAFF_PREFS.warnMinutes))
     prefs.lateMinutes = Math.min(120, Math.max(prefs.warnMinutes + 1, Number(prefs.lateMinutes) || DEFAULT_STAFF_PREFS.lateMinutes))
     prefs.sound = prefs.sound !== false
+    prefs.autoKitchen = prefs.autoKitchen !== false
     return prefs
   } catch {
     return { ...DEFAULT_STAFF_PREFS }

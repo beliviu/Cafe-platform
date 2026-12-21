@@ -137,6 +137,23 @@ export function printReceipt({ order, items, payments = [], cafe, settings, bran
   return fallback()
 }
 
+function kitchenModel(order, items) {
+  return {
+    queue: formatQueueNumber(order),
+    meta: [ORDER_TYPE_LABEL[order.order_type], order.table_label ? `Meja ${order.table_label}` : '', customerLabel(order),
+      order.scheduled_for ? `Ambil ${formatDateTime(order.scheduled_for)}` : ''].filter(Boolean).join(' · '),
+    dateTime: formatDateTime(order.created_at),
+    items: items.map((item) => ({ qty: item.quantity, name: item.product_name, notes: item.notes })),
+    notes: order.notes || '',
+  }
+}
+
+/** Kirim tiket dapur langsung ke printer thermal; gagal → melempar (dipakai cetak otomatis). */
+export function sendKitchenTicket({ order, items, settings }) {
+  const paperMm = Number(settings?.receipt_paper_mm) === 80 ? 80 : 58
+  return sendThermal(kitchenBytes(kitchenModel(order, items), { paperMm }))
+}
+
 /** Tiket dapur/bar: nomor besar, item & catatan, tanpa harga. */
 export function printKitchenTicket({ order, items, settings }) {
   const paperMm = Number(settings?.receipt_paper_mm) === 80 ? 80 : 58
@@ -148,13 +165,7 @@ export function printKitchenTicket({ order, items, settings }) {
   <div style="font-size:14px">${itemsHtml(items, false)}</div>
   ${order.notes ? `<div class="sep"></div><div class="b">Catatan: ${escapeHtml(order.notes)}</div>` : ''}`
   const fallback = () => openPrint('dailybrew-kitchen', `Dapur ${formatQueueNumber(order)}`, Number(settings?.receipt_paper_mm) || 58, body)
-  const model = {
-    queue: formatQueueNumber(order),
-    meta: [ORDER_TYPE_LABEL[order.order_type], order.table_label ? `Meja ${order.table_label}` : '', customerLabel(order)].filter(Boolean).join(' · '),
-    dateTime: formatDateTime(order.created_at),
-    items: items.map((item) => ({ qty: item.quantity, name: item.product_name, notes: item.notes })),
-    notes: order.notes || '',
-  }
+  const model = kitchenModel(order, items)
   if (viaThermal(async () => kitchenBytes(model, { paperMm }), fallback)) return true
   return fallback()
 }
