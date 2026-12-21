@@ -154,6 +154,9 @@ const CashierPage = lazy(() => import('./pages/staff/CashierPage.jsx').then((mod
 const CashierReportPage = lazy(() => import('./pages/CashierReportPage.jsx').then((module) => ({ default: module.CashierReportPage })))
 const StaffAttendancePage = lazy(() => import('./pages/attendance/StaffAttendancePage.jsx').then((module) => ({ default: module.StaffAttendancePage })))
 const AttendanceScreenPage = lazy(() => import('./pages/attendance/AttendanceScreenPage.jsx').then((module) => ({ default: module.AttendanceScreenPage })))
+const StaffPrinterPage = lazy(() =>
+  import('./pages/StaffPrinterPage.jsx').then((module) => ({ default: module.StaffPrinterPage })),
+)
 const StaffMenuPage = lazy(() =>
   import('./pages/StaffMenuPage.jsx').then((module) => ({ default: module.StaffMenuPage })),
 )
@@ -194,6 +197,7 @@ function AppRoutes() {
             <Route path="attendance-screen" element={<AttendanceScreenPage />} />
             <Route path="history" element={<StaffHistoryPage />} />
             <Route path="menu" element={<StaffMenuPage />} />
+            <Route path="printer" element={<StaffPrinterPage />} />
             <Route path="support" element={<StaffSupportPage />} />
           </Route>
         )}
@@ -211,6 +215,7 @@ function AppRoutes() {
             <Route path="attendance-screen" element={<AttendanceScreenPage />} />
             <Route path="history" element={<StaffHistoryPage />} />
             <Route path="menu" element={<StaffMenuPage />} />
+            <Route path="printer" element={<StaffPrinterPage />} />
             <Route path="support" element={<StaffSupportPage />} />
           </Route>
           <Route element={<OwnerLayout />}>

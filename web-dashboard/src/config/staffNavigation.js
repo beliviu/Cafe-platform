@@ -1,4 +1,4 @@
-import { ClipboardList, Coffee, History, LifeBuoy, PackageX, QrCode, ShoppingCart, Store, UserCheck, Wallet } from 'lucide-react'
+import { ClipboardList, Coffee, History, LifeBuoy, PackageX, Printer, QrCode, ShoppingCart, Store, UserCheck, Wallet } from 'lucide-react'
 
 export function staffNavigation(pendingCount = 0) {
   return [
@@ -19,6 +19,7 @@ export function staffNavigation(pendingCount = 0) {
       icon: Coffee,
       items: [
         { to: '/staff/menu', label: 'Menu habis', icon: PackageX },
+        { to: '/staff/printer', label: 'Printer', icon: Printer },
         { to: '/staff/support', label: 'Bantuan pelanggan', icon: LifeBuoy },
       ],
     },
