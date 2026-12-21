@@ -143,3 +143,16 @@
 @media (hover: none) { .hide-on-touch, .ticket-key { display: none !important; } }
 
 .history-table td { padding-block: 8px; }
+
+/* Meja & tagihan */
+.bill-groups { display: grid; gap: 12px; max-height: 45vh; overflow-y: auto; }
+.bill-group { margin: 0; padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
+.bill-group legend { display: flex; gap: 10px; align-items: center; padding: 0 4px; font-size: var(--text-sm); }
+.bill-group legend label { display: flex; gap: 8px; align-items: center; }
+.bill-group legend > span { color: var(--text-muted); font-size: var(--text-xs); }
+.bill-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; min-height: 44px; font-size: var(--text-sm); }
+.bill-row small { display: block; color: var(--text-muted); font-size: var(--text-xs); }
+.bill-group input[type='checkbox'] { width: 20px; height: 20px; }
+.bill-actions { display: grid; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
+.bill-line { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.bill-line > * { flex: 1 1 140px; }

@@ -3,7 +3,7 @@ import { useOutletContext } from 'react-router-dom'
 import { OrderingPauseButton } from '../components/staff/OrderingPauseButton.jsx'
 import { brandOf } from '../lib/branding.js'
 import {
-  Bell, Check, CircleDollarSign, Inbox, Keyboard, PackageX, RefreshCw, SlidersHorizontal, Volume2, VolumeX, Wallet,
+  Bell, Check, CircleDollarSign, Inbox, Keyboard, PackageX, RefreshCw, SlidersHorizontal, Utensils, Volume2, VolumeX, Wallet,
 } from 'lucide-react'
 import { useAuth } from '../auth/useAuth.js'
 import { CancelOrderDialog } from '../components/orders/CancelOrderDialog.jsx'
@@ -12,6 +12,7 @@ import { OrderDetailDrawer } from '../components/orders/OrderDetailDrawer.jsx'
 import { AvailabilityPanel } from '../components/staff/AvailabilityPanel.jsx'
 import { BoardSettingsDialog, ShortcutsDialog } from '../components/staff/BoardDialogs.jsx'
 import { OrderTicket } from '../components/staff/OrderTicket.jsx'
+import { TableBillDialog } from '../components/staff/TableBillDialog.jsx'
 import { useNow } from '../components/staff/useNow.js'
 import {
   Button, ConfirmDialog, Drawer, EmptyState, ErrorState, IconButton, PageHeader, SegmentedControl, Skeleton, useToast,
@@ -332,6 +333,7 @@ export function StaffBoardPage() {
               <IconButton icon={SlidersHorizontal} variant="secondary" label="Pengaturan papan" onClick={() => setDialog({ type: 'settings' })} />
               <IconButton icon={Keyboard} variant="secondary" label="Tombol pintas (?)" onClick={() => setDialog({ type: 'shortcuts' })} className="hide-on-touch" />
               {features?.customer && <OrderingPauseButton cafeId={cafe.id} />}
+              {features?.pos && <Button variant="secondary" icon={Utensils} onClick={() => setPanel('bill')}>Meja</Button>}
               <Button variant="secondary" icon={PackageX} onClick={() => setPanel('menu')}>
                 Menu habis{soldOutCount ? <span className="btn-count tabular"><span className="sr-only">: </span>{soldOutCount}</span> : null}
               </Button>
@@ -423,6 +425,10 @@ export function StaffBoardPage() {
             <Button icon={Check} loading={busyId === detailOrder.id} onClick={() => runPrimary(detailOrder)}>{detailAction.label}</Button>
           )}
         />
+      )}
+
+      {panel === 'bill' && (
+        <TableBillDialog cafe={cafe} orders={orders} onClose={() => setPanel(null)} onChanged={() => loadOrders(true)} />
       )}
 
       {panel === 'menu' && (

@@ -84,7 +84,7 @@ function viaThermal(buildBytes, fallback) {
 export function printReceipt({ order, items, payments = [], cafe, settings, brand }) {
   const s = settings || {}
   const paperMm = Number(s.receipt_paper_mm) === 80 ? 80 : 58
-  const queueLabel = formatQueueNumber(order)
+  const queueLabel = order.queue_label || formatQueueNumber(order)
   const lines = []
   const plain = []
   const money = (label, value, strong = false) => {
@@ -111,7 +111,7 @@ export function printReceipt({ order, items, payments = [], cafe, settings, bran
   ${s.receipt_show_address !== false && (cafe.address || cafe.phone) ? `<div class="c muted">${escapeHtml([cafe.address, cafe.phone].filter(Boolean).join(' · '))}</div>` : ''}
   ${s.receipt_header ? `<div class="c muted">${escapeHtml(s.receipt_header)}</div>` : ''}
   <div class="sep"></div>
-  <div class="row"><span>${escapeHtml(formatQueueNumber(order))}</span><span>${escapeHtml(formatDateTime(order.created_at))}</span></div>
+  <div class="row"><span>${escapeHtml(queueLabel)}</span><span>${escapeHtml(formatDateTime(order.created_at))}</span></div>
   <div class="muted">${escapeHtml([customerLabel(order), ORDER_TYPE_LABEL[order.order_type], order.table_label ? `Meja ${order.table_label}` : ''].filter(Boolean).join(' · '))}</div>
   <div class="sep"></div>
   ${itemsHtml(items, true)}
