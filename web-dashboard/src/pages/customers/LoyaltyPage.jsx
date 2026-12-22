@@ -152,6 +152,13 @@ const AUDIENCE_OPTIONS = [
   { value: 'all', label: 'Semua pelanggan (termasuk tamu QR meja tanpa login)' },
   { value: 'members', label: 'Hanya pelanggan yang login' },
 ]
+const SCOPE_OPTIONS = [
+  { value: 'all', label: 'Semua menu' },
+  { value: 'products', label: 'Produk tertentu' },
+  { value: 'categories', label: 'Kategori tertentu' },
+]
+const SCOPE_LABEL = { products: 'produk tertentu', categories: 'kategori tertentu' }
+const isMissingScope = (error) => /scope/i.test(error?.message || '') && /does not exist|schema cache|could not find/i.test(error?.message || '')
 const isMissingAudience = (error) => /audience/i.test(error?.message || '') && /does not exist|schema cache|could not find/i.test(error?.message || '')
 
 function voucherState(voucher) {
@@ -169,10 +176,15 @@ function Vouchers({ cafe }) {
   const load = useCallback(async () => {
     const listVouchers = (columns) => supabase.from('vouchers').select(columns).eq('cafe_id', cafe.id).order('created_at', { ascending: false })
     let [vouchers, uses] = await Promise.all([
-      listVouchers(`${VOUCHER_COLUMNS}, audience`),
+      listVouchers(`${VOUCHER_COLUMNS}, audience, scope, scope_ids`),
       supabase.from('voucher_redemptions').select('voucher_id, amount, status').eq('cafe_id', cafe.id).eq('status', 'applied'),
     ])
-    // Kolom audience baru ada setelah file SQL 20 dijalankan
+    // Kolom scope baru ada setelah file SQL 27, audience setelah file SQL 20
+    let supportsScope = true
+    if (vouchers.error && isMissingScope(vouchers.error)) {
+      supportsScope = false
+      vouchers = await listVouchers(`${VOUCHER_COLUMNS}, audience`)
+    }
     let supportsAudience = true
     if (vouchers.error && isMissingAudience(vouchers.error)) {
       supportsAudience = false
@@ -185,7 +197,7 @@ function Vouchers({ cafe }) {
       const entry = usage.get(row.voucher_id) || { count: 0, total: 0 }
       usage.set(row.voucher_id, { count: entry.count + 1, total: entry.total + Number(row.amount) })
     }
-    return { vouchers: vouchers.data || [], usage, supportsAudience }
+    return { vouchers: vouchers.data || [], usage, supportsAudience, supportsScope }
   }, [cafe.id, supabase])
   const { data, error, reload, loading } = useLoader(load)
 
@@ -216,7 +228,7 @@ function Vouchers({ cafe }) {
                   const usage = data.usage.get(voucher.id) || { count: 0, total: 0 }
                   return (
                     <tr key={voucher.id} className={voucher.is_active ? '' : 'is-muted'}>
-                      <td><span className="inv-name"><strong className="tabular">{voucher.code}</strong><small>{voucher.name}{voucher.is_public ? ' · tampil di app' : ' · kode rahasia'}{voucher.audience === 'all' ? ' · bisa tamu' : voucher.audience === 'members' ? ' · khusus member' : ''}</small></span></td>
+                      <td><span className="inv-name"><strong className="tabular">{voucher.code}</strong><small>{voucher.name}{voucher.is_public ? ' · tampil di app' : ' · kode rahasia'}{voucher.audience === 'all' ? ' · bisa tamu' : voucher.audience === 'members' ? ' · khusus member' : ''}{SCOPE_LABEL[voucher.scope] ? ` · ${SCOPE_LABEL[voucher.scope]}` : ''}</small></span></td>
                       <td className="nowrap">{voucher.discount_type === 'percent' ? `${Number(voucher.discount_value)}%` : formatRupiah(voucher.discount_value)}{voucher.max_discount ? <small className="cell-sub">maks. {formatRupiah(voucher.max_discount)}</small> : null}</td>
                       <td>{Number(voucher.min_subtotal) ? `Min. ${formatRupiah(voucher.min_subtotal)}` : 'Tanpa minimal'}<small className="cell-sub">{voucher.per_customer_limit}× per pelanggan{voucher.usage_limit ? ` · kuota ${voucher.usage_limit}` : ''}</small></td>
                       <td className="nowrap">{voucher.starts_at || voucher.ends_at ? `${voucher.starts_at ? formatDate(voucher.starts_at) : 'Sekarang'} – ${voucher.ends_at ? formatDate(voucher.ends_at) : 'seterusnya'}` : 'Tanpa batas'}</td>
@@ -234,7 +246,7 @@ function Vouchers({ cafe }) {
           </div>
         )}
       </Card>
-      {editing && <VoucherDrawer cafe={cafe} voucher={editing.id ? editing : null} supportsAudience={Boolean(data?.supportsAudience)} onClose={() => setEditing(null)} onSaved={reload} />}
+      {editing && <VoucherDrawer cafe={cafe} voucher={editing.id ? editing : null} supportsAudience={Boolean(data?.supportsAudience)} supportsScope={Boolean(data?.supportsScope)} onClose={() => setEditing(null)} onSaved={reload} />}
     </>
   )
 }
@@ -242,7 +254,7 @@ function Vouchers({ cafe }) {
 const toLocalInput = (iso) => (iso ? new Date(new Date(iso).getTime() + 7 * 3600000).toISOString().slice(0, 16) : '')
 const fromLocalInput = (value) => (value ? new Date(`${value}:00+07:00`).toISOString() : null)
 
-function VoucherDrawer({ cafe, voucher, supportsAudience, onClose, onSaved }) {
+function VoucherDrawer({ cafe, voucher, supportsAudience, supportsScope, onClose, onSaved }) {
   const { supabase } = useAuth()
   const { toast } = useToast()
   const [form, setForm] = useState(() => ({
@@ -251,6 +263,7 @@ function VoucherDrawer({ cafe, voucher, supportsAudience, onClose, onSaved }) {
     starts_at: toLocalInput(voucher?.starts_at), ends_at: toLocalInput(voucher?.ends_at), usage_limit: voucher?.usage_limit ? String(voucher.usage_limit) : '',
     per_customer_limit: String(voucher?.per_customer_limit || 1), is_public: voucher?.is_public ?? true, is_active: voucher?.is_active ?? true,
     audience: voucher?.audience || 'members',
+    scope: voucher?.scope || 'all', scope_ids: voucher?.scope_ids || [],
   }))
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -263,6 +276,7 @@ function VoucherDrawer({ cafe, voucher, supportsAudience, onClose, onSaved }) {
     if (!/^[A-Z0-9_-]{3,20}$/.test(code)) return setError('Kode 3–20 karakter: huruf besar, angka, - atau _')
     if (form.name.trim().length < 3) return setError('Tulis nama promo')
     if (!(value > 0) || (form.discount_type === 'percent' && value > 100)) return setError(form.discount_type === 'percent' ? 'Persen 1–100' : 'Isi nominal diskon')
+    if (form.scope !== 'all' && !form.scope_ids.length) return setError(form.scope === 'products' ? 'Pilih minimal 1 produk' : 'Pilih minimal 1 kategori')
     if (form.starts_at && form.ends_at && form.ends_at <= form.starts_at) return setError('Tanggal berakhir harus setelah mulai')
     setSaving(true)
     const row = {
@@ -272,6 +286,7 @@ function VoucherDrawer({ cafe, voucher, supportsAudience, onClose, onSaved }) {
       usage_limit: Number(form.usage_limit) > 0 ? Number(form.usage_limit) : null, per_customer_limit: Math.max(1, Number(form.per_customer_limit) || 1),
       is_public: form.is_public, is_active: form.is_active,
       ...(supportsAudience ? { audience: form.audience } : {}),
+      ...(supportsScope ? { scope: form.scope, scope_ids: form.scope === 'all' ? [] : form.scope_ids } : {}),
     }
     const result = voucher
       ? await supabase.from('vouchers').update(row).eq('id', voucher.id).select('id').maybeSingle()
@@ -293,6 +308,16 @@ function VoucherDrawer({ cafe, voucher, supportsAudience, onClose, onSaved }) {
           <Select label="Jenis" value={form.discount_type} onChange={set('discount_type')} options={[{ value: 'percent', label: 'Persen (%)' }, { value: 'amount', label: 'Nominal (Rp)' }]} />
         </div>
         <TextField label="Nama promo (tampil di app)" value={form.name} maxLength={80} placeholder="Diskon 10% semua menu" onChange={set('name')} />
+        {supportsScope ? (
+          <>
+            <Select label="Berlaku untuk" value={form.scope} options={SCOPE_OPTIONS}
+              onChange={(event) => { setForm((current) => ({ ...current, scope: event.target.value, scope_ids: [] })); setError('') }}
+              hint={form.scope === 'all' ? undefined : 'Diskon hanya dipotong dari item yang dipilih. Minimal belanja tetap dihitung dari seluruh keranjang.'} />
+            {form.scope !== 'all' && <ScopePicker key={form.scope} cafe={cafe} scope={form.scope} selected={form.scope_ids} onChange={set('scope_ids')} />}
+          </>
+        ) : (
+          <p className="text-muted">Jalankan file SQL 27 agar voucher bisa khusus produk atau kategori tertentu.</p>
+        )}
         <div className="inv-form-row">
           {form.discount_type === 'percent'
             ? <TextField label="Diskon" suffix="%" inputMode="decimal" value={form.discount_value} onChange={(event) => set('discount_value')(event.target.value.replace(/[^\d,.]/g, ''))} />
@@ -325,6 +350,38 @@ function VoucherDrawer({ cafe, voucher, supportsAudience, onClose, onSaved }) {
         {error && <p className="ui-field-error" role="alert">{error}</p>}
       </form>
     </Drawer>
+  )
+}
+
+/** Daftar centang produk atau kategori untuk voucher khusus. */
+function ScopePicker({ cafe, scope, selected, onChange }) {
+  const { supabase } = useAuth()
+  const [query, setQuery] = useState('')
+  const load = useCallback(async () => {
+    const { data, error } = await supabase.from(scope).select('id, name').eq('cafe_id', cafe.id).order('name')
+    if (error) throw new Error(friendlyError(error))
+    return data || []
+  }, [cafe.id, scope, supabase])
+  const { data, error, reload } = useLoader(load)
+  if (error) return <ErrorState compact message={error} onRetry={reload} />
+  if (!data) return <SkeletonRows rows={3} label="Memuat pilihan" />
+  const label = scope === 'products' ? 'produk' : 'kategori'
+  const shown = data.filter((entry) => entry.name.toLocaleLowerCase('id').includes(query.trim().toLocaleLowerCase('id')))
+  const toggle = (id, on) => onChange(on ? [...selected, id] : selected.filter((value) => value !== id))
+  return (
+    <fieldset className="voucher-scope">
+      <legend className="ui-field-label">Pilih {label} ({selected.length} dipilih)</legend>
+      {data.length > 8 && <TextField label={`Cari ${label}`} hideLabel placeholder={`Cari ${label}…`} value={query} onChange={(event) => setQuery(event.target.value)} />}
+      <div className="voucher-scope-list">
+        {shown.map((entry) => (
+          <label key={entry.id}>
+            <input type="checkbox" checked={selected.includes(entry.id)} onChange={(event) => toggle(entry.id, event.target.checked)} />
+            <span>{entry.name}</span>
+          </label>
+        ))}
+        {!shown.length && <p className="text-muted">{data.length ? 'Tidak ada yang cocok.' : `Belum ada ${label}.`}</p>}
+      </div>
+    </fieldset>
   )
 }
 

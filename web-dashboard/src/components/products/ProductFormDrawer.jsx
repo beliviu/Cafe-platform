@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Coffee, ImagePlus, Plus, RefreshCw, Trash2, X } from 'lucide-react'
+import { Coffee, ImagePlus, Plus, RefreshCw, Scaling, Trash2, X } from 'lucide-react'
 import { useAuth } from '../../auth/useAuth.js'
 import { Badge, Button, Drawer, RupiahInput, Select, Switch, TextField } from '../ui/index.js'
 import { formatRupiah } from '../../lib/format.js'
@@ -49,6 +49,8 @@ export function ProductFormDrawer({ product, categories, cafeId, bestSeller, onC
   const [previewUrl, setPreviewUrl] = useState(product?.image_url || '')
   const [removeImage, setRemoveImage] = useState(false)
   const [cropSource, setCropSource] = useState(null)
+  // Foto asli yang baru dipilih: "Atur ukuran" mulai lagi dari sini, bukan dari hasil potongan.
+  const [originalUrl, setOriginalUrl] = useState('')
   const [errors, setErrors] = useState({})
   const [saveError, setSaveError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -82,7 +84,9 @@ export function ProductFormDrawer({ product, categories, cafeId, bestSeller, onC
       return
     }
     setErrors((current) => ({ ...current, image: '' }))
-    setCropSource(trackUrl(file))
+    const url = trackUrl(file)
+    setOriginalUrl(url)
+    setCropSource(url)
   }
 
   async function handleSubmit(event) {
@@ -149,25 +153,27 @@ export function ProductFormDrawer({ product, categories, cafeId, bestSeller, onC
                   <img src={previewUrl} alt="Foto produk saat ini" />
                   <div className="product-photo-actions">
                     <Button variant="secondary" size="sm" icon={RefreshCw} onClick={() => fileInput.current?.click()}>Ganti foto</Button>
+                    <Button variant="secondary" size="sm" icon={Scaling} onClick={() => setCropSource(originalUrl || (previewUrl.startsWith('blob:') ? previewUrl : `${previewUrl}?crop=1`))}>Atur ukuran</Button>
                     <Button
                       variant="ghost"
                       size="sm"
                       icon={X}
                       onClick={() => {
                         setImageFile(null)
+                        setOriginalUrl('')
                         setPreviewUrl('')
                         setRemoveImage(true)
                       }}
                     >
                       Hapus foto
                     </Button>
-                    <small>Persegi 1:1 · otomatis dikompres</small>
+                    <small>Persegi 1:1 · bisa diperkecil atau diperbesar</small>
                   </div>
                 </div>
               ) : (
                 <button type="button" className="product-photo-empty" onClick={() => fileInput.current?.click()}>
                   <ImagePlus size={22} aria-hidden="true" />
-                  <span><strong>Unggah foto</strong><small>JPG, PNG, atau WebP · maks. 10 MB · dipotong persegi</small></span>
+                  <span><strong>Unggah foto</strong><small>JPG, PNG, atau WebP · maks. 10 MB · ukuran foto bisa diatur</small></span>
                 </button>
               )}
               {errors.image && <p className="ui-field-error" role="alert">{errors.image}</p>}
@@ -231,6 +237,9 @@ export function ProductFormDrawer({ product, categories, cafeId, bestSeller, onC
       {cropSource && (
         <ImageCropDialog
           src={cropSource}
+          allowPadding
+          backgrounds
+          description="Geser foto, lalu kecilkan atau perbesar sampai produknya pas. Hasilnya persegi, sama seperti di menu customer."
           onCancel={() => setCropSource(null)}
           onDone={(file) => {
             setImageFile(file)

@@ -18,9 +18,13 @@ export function ImageCropDialog({
   cropOptions,
   shape = 'rect',
   allowPadding = false,
+  backgrounds = false,
 }) {
-  // allowPadding: logo boleh diperkecil di dalam kotak (sisa area transparan), tidak harus terpotong.
-  const minZoom = allowPadding ? 0.4 : 1
+  // allowPadding: gambar boleh diperkecil di dalam kotak (sisa area diisi latar), tidak harus terpotong.
+  // fitZoom = skala saat seluruh foto masuk kotak (sisi pendek ÷ sisi panjang).
+  const [fitZoom, setFitZoom] = useState(1)
+  const minZoom = allowPadding ? Math.min(0.4, fitZoom) : 1
+  const [background, setBackground] = useState('blur')
   const [crop, setCrop] = useState({ x: 0, y: 0 })
   const [zoom, setZoom] = useState(1)
   const [area, setArea] = useState(null)
@@ -32,7 +36,7 @@ export function ImageCropDialog({
     setBusy(true)
     setError('')
     try {
-      onDone(await cropToFile(src, area, cropOptions))
+      onDone(await cropToFile(src, area, backgrounds ? { ...cropOptions, background } : cropOptions))
     } catch (caught) {
       setError(caught.message)
       setBusy(false)
@@ -53,9 +57,12 @@ export function ImageCropDialog({
         </>
       )}
     >
-      <div className="crop-area">
+      <div className="crop-area" style={backgrounds && background !== 'blur' ? { background } : undefined}>
+        {backgrounds && background === 'blur' && <img className="crop-blur" src={src} alt="" />}
         <Cropper
           image={src}
+          mediaProps={/^https?:/.test(src) ? { crossOrigin: 'anonymous' } : undefined}
+          style={backgrounds ? { containerStyle: { background: 'transparent' } } : undefined}
           crop={crop}
           zoom={zoom}
           aspect={1}
@@ -65,6 +72,7 @@ export function ImageCropDialog({
           objectFit={allowPadding ? 'contain' : 'cover'}
           cropShape={shape}
           showGrid={shape === 'rect'}
+          onMediaLoaded={({ naturalWidth, naturalHeight }) => setFitZoom(Math.min(naturalWidth, naturalHeight) / Math.max(naturalWidth, naturalHeight))}
           onCropChange={setCrop}
           onZoomChange={setZoom}
           onCropComplete={(_, pixels) => setArea(pixels)}
@@ -83,6 +91,15 @@ export function ImageCropDialog({
         />
         <ZoomIn size={16} aria-hidden="true" />
       </div>
+      {backgrounds && (
+        <div className="crop-options">
+          <Button size="sm" variant="ghost" onClick={() => { setZoom(fitZoom); setCrop({ x: 0, y: 0 }) }}>Tampilkan utuh</Button>
+          <span>Latar sisa:</span>
+          {[['blur', 'Buram'], ['#ffffff', 'Putih'], ['#111111', 'Hitam']].map(([value, label]) => (
+            <Button key={value} size="sm" variant={background === value ? 'primary' : 'secondary'} aria-pressed={background === value} onClick={() => setBackground(value)}>{label}</Button>
+          ))}
+        </div>
+      )}
       {error && <p className="ui-field-error" role="alert">{error}</p>}
     </Dialog>
   )

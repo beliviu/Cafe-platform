@@ -40,6 +40,7 @@
 | 25. **Bersih-bersih: indeks kembar + policy kategori dobel** (audit B3 + B4) — [`supabase/usulan/25-bersih-index-policy-dobel.sql`](supabase/usulan/25-bersih-index-policy-dobel.sql) | ✅ sudah dijalankan (14 Des, oleh Claude, disetujui owner) · akses tidak berubah: tamu tetap bisa baca kategori, owner tetap bisa kelola · rollback di kepala file |
 | 2. Migrasi checkout v2 (dine-in/meja, catatan per item, metode bayar) | 📝 draf — dibutuhkan di fase 5 |
 | 26. Pindah meja & gabung tagihan — [`supabase/usulan/26-pindah-meja-gabung-tagihan.sql`](supabase/usulan/26-pindah-meja-gabung-tagihan.sql) (hanya menambah 2 fungsi; diuji PGlite) | ⏳ menunggu dijalankan owner |
+| 27. Voucher khusus produk/kategori — [`supabase/usulan/27-voucher-produk-kategori.sql`](supabase/usulan/27-voucher-produk-kategori.sql) (kolom baru + 2 fungsi voucher diganti; diuji PGlite) | ⏳ menunggu dijalankan owner |
 
 ### File 24 — Latar & glass per kafe
 
